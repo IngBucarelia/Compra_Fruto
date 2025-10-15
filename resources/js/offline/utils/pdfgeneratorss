@@ -1,0 +1,446 @@
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
+
+// Carga asíncrona blindada para imágenes locales o Base64 (Firmas y Fotos)
+const loadImage = async (src) => {
+  if (!src) return null;
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    
+    const timeout = setTimeout(() => {
+      console.warn(`⏳ Tiempo de espera agotado para la imagen: ${src.substring(0, 50)}...`);
+      resolve(null);
+    }, 2000);
+
+    img.onload = () => {
+      clearTimeout(timeout);
+      resolve(img);
+    }
+    img.onerror = () => {
+      clearTimeout(timeout);
+      console.warn("❌ Error al renderizar recurso de imagen en PDF.");
+      resolve(null);
+    }
+    img.src = src;
+  });
+}
+
+const formatDate = (dateString) => {
+  if (!dateString) return 'N/A'
+  try {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  } catch (e) {
+    return String(dateString)
+  }
+}
+
+const formatSiNo = (value) => {
+  if (value === true || value === 'true' || value === 1 || String(value).toLowerCase() === 'si') return 'Sí'
+  if (value === false || value === 'false' || value === 0 || String(value).toLowerCase() === 'no') return 'No'
+  return value ? String(value) : 'N/A'
+}
+
+const formatDecimal = (value, decimals = 2) => {
+  if (value === null || value === undefined || value === '') return '0.00'
+  const parsed = parseFloat(value);
+  return isNaN(parsed) ? String(value) : parsed.toFixed(decimals);
+}
+
+// Configuración global de respaldo para los criterios técnicos
+const criteriosConfigGlobal = {
+  labor_polinizacion: {
+    1: { texto: "Realiza inducción con ANA al 100% de las inflorescencias en antena (fase 61-65)" },
+    2: { texto: "Aplica dosis recomendada de ANA (concentración y volumen por inflorescencia)" },
+    3: { texto: "Realiza pases de polinización con la frecuencia establecida (cada 2 o 3 días)" },
+    4: { texto: "Cuenta con operarios capacitados y con herramientas de aplicación en buen estado" }
+  },
+  limpieza_calle: {
+    1: { texto: "Mantiene las calles limpias de malezas agresivas que compitan con el cultivo" },
+    2: { texto: "Realiza el plateo de las palmas conservando el radio técnico libre de malezas" },
+    3: { texto: "Dispone los residuos vegetales (hojas, rastrojos) correctamente en las interlíneas" }
+  },
+  poda: {
+    1: { texto: "Mantiene el número de hojas funcionales óptimo por palma según la edad del cultivo" },
+    2: { texto: "Realiza el corte de hojas a ras del estípite sin dejar tacones largos" },
+    3: { texto: "Elimina hojas senescentes, secas o enfermas adecuadamente" }
+  },
+  cosecha: {
+    1: { texto: "Utiliza los criterios de madurez técnicos correctos (número mínimo de frutos desprendidos)" },
+    2: { texto: "Realiza los ciclos de cosecha dentro de la frecuencia establecida para la época" },
+    3: { texto: "Garantiza la recolección completa del fruto suelto del suelo de forma oportuna" }
+  },
+  drenajes: {
+    1: { texto: "Mantiene los canales de drenaje limpios, libres de sedimentos y vegetación obstructiva" },
+    2: { texto: "Garantiza el flujo continuo de agua evitando estancamientos que saturen el suelo" }
+  },
+  fertilizacion: {
+    1: { texto: "Aplica las dosis de fertilizantes basadas estrictamente en la recomendación técnica" },
+    2: { texto: "Distribuye el fertilizante uniformemente en el área del plato de la palma" }
+  }
+};
+
+const nombresLaboresMapeo = {
+  labor_polinizacion: "Polinización Artificial",
+  limpieza_calle: "Limpieza de Calles y Plateo",
+  poda: "Labores de Poda",
+  cosecha: "Criterios de Cosecha",
+  drenajes: "Mantenimiento de Drenajes",
+  fertilizacion: "Nutrición y Fertilización",
+  cobertura: "Manejo de Coberturas",
+  labor_recoleccion_fruta: "Recolección de Fruto Suelto",
+  limpieza_plato: "Plateos Mecánicos/Químicos",
+  plantas_nectariferas: "Establecimiento de Plantas Nectaríferas",
+  ubicacion_hoja: "Ubicación de la Hoja de Poda",
+  ubicacion_tusa_fibra: "Disposición de Tusa y Fibra"
+};
+
+export async function generarResumenPDF({ 
+  areas = [],
+  fertilizaciones = [],
+  polinizaciones = [],
+  sanidad = null,
+  suelo = null,
+  laboresCultivo = [],
+  evaluacionesCosecha = [],
+  cierreVisita = {},
+  visitaInfo = {},
+  criteriosConfig = null,
+  headerImagePath = '/images/header.png',
+  footerImagePath = '/images/footer.png'
+}) {
+  try {
+    console.log('🔄 Generando PDF unificado...');
+    const configCriterios = criteriosConfig || criteriosConfigGlobal;
+
+    const headerImg = await loadImage(headerImagePath);
+    const footerImg = await loadImage(footerImagePath);
+    
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+    const pageWidth = doc.internal.pageSize.width;
+    const pageHeight = doc.internal.pageSize.height;
+    
+    const headerHeight = 42;  
+    const footerHeight = 22;  
+    const margin = { left: 20, right: 20, top: headerHeight + 6, bottom: footerHeight + 10 };
+    const contentWidth = pageWidth - margin.left - margin.right;
+    const contenidoMaxY = pageHeight - margin.bottom;
+    
+    let y = margin.top;
+    
+    const drawHeader = () => {
+      if (headerImg) doc.addImage(headerImg, 'PNG', 0, 0, pageWidth, headerHeight);
+    };
+    
+    const drawFooter = (pageNum, totalPages) => {
+      if (footerImg) doc.addImage(footerImg, 'PNG', 0, pageHeight - footerHeight, pageWidth, footerHeight);
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(113, 128, 150);
+      doc.text(`Página ${pageNum} de ${totalPages}`, pageWidth - margin.right, pageHeight - 10, { align: 'right' });
+    };
+    
+    const checkPageBreak = (neededHeight) => {
+      if (y + neededHeight > contenidoMaxY) {
+        doc.addPage();
+        y = margin.top;
+        drawHeader();
+        return true;
+      }
+      return false;
+    };
+
+    const drawSectionTitle = (title) => {
+      checkPageBreak(22);
+      y += 4;
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(30, 70, 32); 
+      doc.text(String(title).toUpperCase(), margin.left, y);
+      y += 2;
+      doc.setDrawColor(30, 70, 32);
+      doc.setLineWidth(0.5);
+      doc.line(margin.left, y, pageWidth - margin.right, y);
+      y += 6;
+      doc.setTextColor(45, 55, 72);
+    };
+
+    const drawDataRow = (label, value, nextLineSpacing = 6) => {
+      checkPageBreak(nextLineSpacing + 2);
+      doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(74, 85, 104);
+      doc.text(label + ':', margin.left + 2, y);
+      
+      doc.setFont('helvetica', 'normal').setTextColor(45, 55, 72);
+
+      let valStr = 'N/A';
+      if (value !== null && value !== undefined) {
+        if (typeof value === 'object') {
+          valStr = value.nombre || value.proveedor_nombre || value.descripcion || JSON.stringify(value);
+        } else {
+          valStr = String(value);
+        }
+      }
+
+      const splitVal = doc.splitTextToSize(valStr, contentWidth - 48);
+      doc.text(splitVal, margin.left + 46, y);
+      y += (splitVal.length * 4.5) + (nextLineSpacing - 4.5);
+    };
+
+    // PRIMERA PÁGINA
+    drawHeader();
+    y = margin.top + 4;
+    
+    doc.setFontSize(16);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(30, 70, 32);
+    doc.text('INFORME DE VISITA TÉCNICA AGRONÓMICA', pageWidth / 2, y, { align: 'center' });
+    y += 8;
+
+    const pProv = visitaInfo?.proveedor?.proveedor_nombre || visitaInfo?.proveedor_nombre || 'N/A';
+    const pPlan = visitaInfo?.plantacion?.nombre || visitaInfo?.plantacion_nombre || 'N/A';
+    const pUbic = visitaInfo?.ubicacion || 'N/A';
+    const pTecn = visitaInfo?.tecnico?.name || visitaInfo?.tecnico_nombre || 'N/A';
+    const pFech = formatDate(visitaInfo?.fecha);
+    const pTipo = visitaInfo?.tipo_visita || 'Estándar';
+
+    autoTable(doc, {
+      startY: y,
+      head: [['PROVEEDOR', 'PLANTACIÓN', 'UBICACIÓN', 'TÉCNICO TERCERO', 'FECHA EMISIÓN']],
+      body: [[pProv, pPlan, pUbic, pTecn, pFech]],
+      theme: 'grid',
+      styles: { fontSize: 8.5, cellPadding: 2.5 },
+      headStyles: { fillColor: [30, 70, 32], fontStyle: 'bold' },
+      margin: { left: margin.left, right: margin.right }
+    });
+    y = doc.lastAutoTable.finalY + 6;
+
+    // 1. INTRODUCCIÓN
+    drawSectionTitle('1. INTRODUCCIÓN');
+    const introText = "Palmas Oleaginosas Bucarelia S.A.S., en pro de seguir apoyando a sus proveedores de fruto en el fortalecimiento de la productividad y la sostenibilidad, presenta el siguiente informe técnico estructurado derivado de las inspecciones oculares e instrumentales en los lotes designados.";
+    const introLines = doc.splitTextToSize(introText, contentWidth);
+    doc.setFont('helvetica', 'normal').setFontSize(9.5).setTextColor(50, 50, 50);
+    doc.text(introLines, margin.left, y, { align: 'justify' });
+    y += (introLines.length * 5) + 6;
+
+    // 2. DETALLES DE COMPAÑÍA
+    drawSectionTitle('2. GENERALIDADES DEL PREDIO');
+    drawDataRow('Propietario', pProv);
+    drawDataRow('Finca / Núcleo', pPlan);
+    drawDataRow('Ubicación Regional', pUbic);
+    drawDataRow('Tipo de Auditoría', pTipo);
+    drawDataRow('Atendió Visita', visitaInfo?.recibio_visita || 'Representante Legal / Encargado');
+
+    // 3. ÁREAS Y LOTES
+    drawSectionTitle('3. INVENTARIO DE LOTES EVALUADOS');
+    if (areas && areas.length > 0) {
+      const tableBodyAreas = areas.map((area, i) => [
+        String(area.lote || area.nombre || `Lote ${i + 1}`),
+        String(area.variedad || 'N/A'),
+        String(area.material || 'N/A'),
+        String(area.anio_siembra || 'N/A'),
+        area.estado === 'produccion' ? 'Producción' : 'Desarrollo',
+        formatDecimal(area.estado === 'produccion' ? area.area_palmas_produccion_hectareas : area.area_palmas_desarrollo_hectareas),
+        String(area.estado === 'produccion' ? (area.numero_palmas_produccion || 0) : (area.numero_palmas_desarrollo || 0))
+      ]);
+
+      autoTable(doc, {
+        startY: y,
+        head: [['LOTE', 'VARIEDAD', 'MATERIAL', 'AÑO SIEMBRA', 'ESTADO', 'HA EVALUADAS', 'TOTAL PALMAS']],
+        body: tableBodyAreas,
+        theme: 'striped',
+        headStyles: { fillColor: [50, 90, 52] },
+        styles: { fontSize: 8 },
+        margin: { left: margin.left, right: margin.right }
+      });
+      y = doc.lastAutoTable.finalY + 6;
+    }
+
+    // 4. SANIDAD FITOSANITARIA
+    if (sanidad) {
+      drawSectionTitle('4. ESTADO DE SANIDAD FITOSANITARIA');
+      drawDataRow('Presencia de PC (Pudrición de Cogollo)', formatSiNo(sanidad.presencia_pc));
+      drawDataRow('Presencia de ML (Marchitez Letal)', formatSiNo(sanidad.presencia_marchitez_letal));
+      drawDataRow('Ataque de Insectos Plaga', formatSiNo(sanidad.presencia_plagas));
+      if (sanidad.observaciones) drawDataRow('Observaciones Sanitarias', sanidad.observaciones);
+    }
+
+    // 5. SUELOS Y COBERTURAS
+    if (suelo) {
+      drawSectionTitle('5. CONDICIONES DE SUELO Y COBERTURAS VIVAS');
+      drawDataRow('Manejo de Cobertura Leguminosa', formatSiNo(suelo.cobertura_viva));
+      drawDataRow('Estado de la Red de Drenajes', suelo.estado_drenajes || 'No especificado');
+      if (suelo.observaciones) drawDataRow('Notas de Campo (Suelos)', suelo.observaciones);
+    }
+
+    // 6. CONTROL DE LABORES DE CULTIVO (EVALUACIÓN DE LISTAS DE CHEQUEO)
+    if (laboresCultivo && laboresCultivo.length > 0) {
+      drawSectionTitle('6. EVALUACIÓN DE LABORES AGRÍCOLAS (CHECKLIST)');
+      
+      laboresCultivo.forEach((laborObj, idxL) => {
+        const lFormData = laborObj.formData || laborObj; 
+        const lDetalles = laborObj.data?.detalles || lFormData.detalles || {};
+        const lPorcentajes = laborObj.data?.porcentajes || lFormData.porcentajes || {};
+        
+        let loteNombreVisual = lFormData.lote || `LOTE EVALUADO #${idxL + 1}`;
+
+        checkPageBreak(18);
+        doc.setFillColor(235, 245, 235).rect(margin.left, y - 1, contentWidth, 7, 'F');
+        doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(30, 70, 32);
+        doc.text(`ANÁLISIS OPERATIVO: LOTE ${String(loteNombreVisual).toUpperCase()}`, margin.left + 3, y + 4);
+        y += 9;
+
+        drawDataRow('Variedad Botánica', laborObj.data?.tipo_planta || lFormData.tipo_planta || 'No especificado', 5);
+        drawDataRow('Ubicación de Muestreo', laborObj.data?.lugar_ubicacion_hoja || lFormData.lugar_ubicacion_hoja || '-', 5);
+        if (lFormData.observaciones) drawDataRow('Descriptores Adicionales', lFormData.observaciones, 5);
+        y += 4;
+
+        Object.keys(configCriterios).forEach((keyLabor) => {
+          const nombreVisualLabor = nombresLaboresMapeo[keyLabor] || keyLabor;
+          const porcentajeCumplimiento = lPorcentajes[keyLabor] !== undefined ? lPorcentajes[keyLabor] : '0';
+          
+          checkPageBreak(12);
+          doc.setFillColor(248, 249, 250).rect(margin.left, y - 4, contentWidth, 6, 'F');
+          doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(30, 70, 32);
+          doc.text(`■ Calificación ${nombreVisualLabor}:`, margin.left + 2, y);
+          doc.text(`${porcentajeCumplimiento}% Cumplimiento`, pageWidth - margin.right - 4, y, { align: 'right' });
+          y += 6;
+
+          const criteriosDeLabor = configCriterios[keyLabor] || {};
+          const respuestasUsuario = lDetalles[keyLabor] || {};
+
+          Object.keys(criteriosDeLabor).forEach((idCriterio) => {
+            const criterioInfo = criteriosDeLabor[idCriterio];
+            const textoPregunta = criterioInfo.texto || criterioInfo;
+            
+            // 🛠️ FIX DE CONDICIÓN: Evaluamos tanto string como el valor numérico nativo para evitar falsos negativos offline
+            const cumple = respuestasUsuario[idCriterio] === true || 
+                           respuestasUsuario[idCriterio] === 'true' || 
+                           respuestasUsuario[Number(idCriterio)] === true;
+
+            checkPageBreak(7);
+            doc.setFont('helvetica', 'bold').setFontSize(8.5);
+            if (cumple) {
+              doc.setTextColor(46, 125, 50).text('   [X] Cumple', margin.left + 2, y);
+            } else {
+              doc.setTextColor(198, 40, 40).text('   [ ] No Cumple', margin.left + 2, y);
+            }
+
+            doc.setFont('helvetica', 'normal').setTextColor(60, 60, 60);
+            const splitPregunta = doc.splitTextToSize(String(textoPregunta), contentWidth - 35);
+            doc.text(splitPregunta, margin.left + 30, y);
+            y += (splitPregunta.length * 4.2) + 1.5;
+          });
+          y += 2;
+        });
+      });
+    }
+
+    // 7. RECOMENDACIONES Y CIERRE Y REGISTRO FOTOGRÁFICO
+    // 10. RECOMENDACIONES TÉCNICAS
+    drawSectionTitle('10. RECOMENDACIONES TÉCNICAS AGRONÓMICAS');
+    
+    // 👇 CAMBIO AQUÍ: Extraer el texto limpio si es un objeto de base de datos
+    let recsTextRaw = cierreVisita?.recomendaciones;
+    let recsText = 'Sin recomendaciones registradas.';
+    
+    if (recsTextRaw) {
+      if (typeof recsTextRaw === 'object') {
+        recsText = recsTextRaw.recomendaciones || recsTextRaw.texto || recsTextRaw.descripcion || JSON.stringify(recsTextRaw);
+      } else {
+        recsText = String(recsTextRaw);
+      }
+    }
+
+    const recsLines = doc.splitTextToSize(recsText, contentWidth);
+    checkPageBreak(recsLines.length * 5);
+    doc.setFont('helvetica', 'normal').setFontSize(10.5).setTextColor(45, 55, 72);
+    doc.text(recsLines, margin.left, y, { align: 'justify' });
+    y += (recsLines.length * 5) + 15;
+
+    // 📸 PROCESAMIENTO DINÁMICO DE IMÁGENES REGISTRADAS EN EL CIERRE
+    if (cierreVisita?.imagenes && cierreVisita.imagenes.length > 0) {
+      drawSectionTitle('8. REGISTRO FOTOGRÁFICO DE RESPALDO');
+      
+      for (let index = 0; index < cierreVisita.imagenes.length; index++) {
+        const itemFoto = cierreVisita.imagenes[index];
+        const itemSrc = itemFoto.url || itemFoto.base64 || itemFoto; 
+        const itemDesc = itemFoto.descripcion || `Evidencia visual de labor en campo #${index + 1}`;
+        
+        console.log(`📸 Renderizando imagen de evidencia técnica [${index + 1}]`);
+        const imgLoaded = await loadImage(itemSrc);
+        
+        if (imgLoaded) {
+          const imgWidth = 75;
+          const imgHeight = 55;
+          
+          // Acomodar 2 imágenes por fila de forma elegante
+          const col = index % 2;
+          const xPos = margin.left + (col * (imgWidth + 10));
+          
+          if (col === 0) {
+            checkPageBreak(imgHeight + 15);
+          }
+          
+          try {
+            doc.addImage(imgLoaded, 'JPEG', xPos, y, imgWidth, imgHeight);
+            doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(80, 80, 80);
+            doc.text(`Evidencia ${index + 1}: ${itemDesc.substring(0, 45)}`, xPos, y + imgHeight + 4);
+            
+            if (col === 1 || index === cierreVisita.imagenes.length - 1) {
+              y += imgHeight + 12;
+            }
+          } catch (err) {
+            console.warn("No se pudo adjuntar foto en el canvas de jsPDF:", err);
+          }
+        }
+      }
+    }
+
+    // ✍️ SECCIÓN DE FIRMAS E IMPRESIÓN DE COMPROMISOS REALES
+    checkPageBreak(40);
+    y += 10;
+    doc.setDrawColor(150, 150, 150).setLineWidth(0.4);
+    
+    const firmaWidth = 60;
+    const xFirmaTecnico = margin.left + 5;
+    const xFirmaProveedor = pageWidth - margin.right - firmaWidth - 5;
+    
+    // Buscar firmas guardadas en el componente en formato Base64 o canvas exportado
+    const firmaTecnicoSrc = cierreVisita?.firma_tecnico || visitaInfo?.firma_tecnico;
+    const firmaProveedorSrc = cierreVisita?.firma_proveedor || visitaInfo?.firma_proveedor;
+
+    if (firmaTecnicoSrc) {
+      const fTec = await loadImage(firmaTecnicoSrc);
+      if (fTec) doc.addImage(fTec, 'PNG', xFirmaTecnico + 5, y - 18, firmaWidth - 10, 16);
+    }
+    if (firmaProveedorSrc) {
+      const fProv = await loadImage(firmaProveedorSrc);
+      if (fProv) doc.addImage(fProv, 'PNG', xFirmaProveedor + 5, y - 18, firmaWidth - 10, 16);
+    }
+
+    doc.line(xFirmaTecnico, y, xFirmaTecnico + firmaWidth, y);
+    doc.line(xFirmaProveedor, y, xFirmaProveedor + firmaWidth, y);
+    y += 4;
+    
+    doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(50, 50, 50);
+    doc.text('FIRMA RESPONSABLE TÉCNICO', xFirmaTecnico + (firmaWidth / 2), y, { align: 'center' });
+    doc.text('FIRMA CONFORMIDAD PROVEEDOR', xFirmaProveedor + (firmaWidth / 2), y, { align: 'center' });
+
+    // RENDERIZAR NUMERACIÓN EN CAPAS POSTERIORES
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      drawFooter(i, totalPages);
+    }
+    
+    const nombreArchivo = `Informe_Final_Visita_${String(pPlan).trim().replace(/\s+/g, '_')}.pdf`;
+    doc.save(nombreArchivo);
+    console.log(`🚀 ¡PDF generado y descargado con éxito!: ${nombreArchivo}`);
+    return true;
+
+  } catch (error) {
+    console.error('❌ Error fatal detectado en flujo unificado pdfGenerator.js:', error);
+    throw error;
+  }
+}

@@ -903,90 +903,108 @@
         
         {{-- Componente 7: RESIDUOS - MANEJO --}}
         <div class="data-card no-break">
-            <h5>3.7 🗑️ RESIDUOS - MANEJO</h5>
-            
-            @if($visita->residuosManejo)
-            <div class="componente-grid">
-                <div class="componente-item">
-                    <span class="componente-label">Capacita Personal:</span>
-                    <span class="componente-value">
-                        <span class="badge badge-{{ $visita->residuosManejo->capacita_personal ? 'success' : 'warning' }}">
-                            {{ $visita->residuosManejo->capacita_personal ? 'SÍ' : 'NO' }}
-                        </span>
-                    </span>
-                </div>
-                
-                @if($visita->residuosManejo->capacita_personal)
-                    @if($visita->residuosManejo->personas_manipulan)
+    <h5>3.7 🗑️ RESIDUOS - MANEJO</h5>
+
+    @if($visita->residuosManejo)
+        <div class="componente-grid">
+
+            {{-- Capacitación --}}
+            <div class="componente-item">
+                <span class="componente-label">Capacita Personal:</span>
+                <span class="componente-value">
+                    {{ $visita->residuosManejo->capacita_personal ? 'SÍ' : 'NO' }}
+                </span>
+            </div>
+
+            @if($visita->residuosManejo->capacita_personal)
+                @if($visita->residuosManejo->personas_manipulan)
                     <div class="componente-item">
                         <span class="componente-label">Personas que Manipulan:</span>
-                        <span class="componente-value">{{ $visita->residuosManejo->personas_manipulan }} personas</span>
+                        <span class="componente-value">
+                            {{ $visita->residuosManejo->personas_manipulan }}
+                        </span>
                     </div>
-                    @endif
-                    
-                    @if($visita->residuosManejo->personas_capacitadas)
+                @endif
+
+                @if($visita->residuosManejo->personas_capacitadas)
                     <div class="componente-item">
                         <span class="componente-label">Personas Capacitadas:</span>
-                        <span class="componente-value">{{ $visita->residuosManejo->personas_capacitadas }} personas</span>
+                        <span class="componente-value">
+                            {{ $visita->residuosManejo->personas_capacitadas }}
+                        </span>
                     </div>
-                    @endif
-                    
-                    @if($visita->residuosManejo->porcentaje_capacitadas)
-                    <div class="componente-item">
-                        <span class="componente-label">Porcentaje Capacitadas:</span>
-                        <span class="componente-value">{{ number_format($visita->residuosManejo->porcentaje_capacitadas, 1) }}%</span>
-                    </div>
-                    @endif
                 @endif
-                
-                <div class="componente-item">
-                    <span class="componente-label">Conoce Diferencias Residuos:</span>
-                    <span class="componente-value">
-                        <span class="badge badge-{{ $visita->residuosManejo->conoce_diferencias ? 'success' : 'warning' }}">
-                            {{ $visita->residuosManejo->conoce_diferencias ? 'SÍ' : 'NO' }}
+
+                @if($visita->residuosManejo->porcentaje_capacitadas)
+                    <div class="componente-item">
+                        <span class="componente-label">% Capacitadas:</span>
+                        <span class="componente-value">
+                            {{ number_format($visita->residuosManejo->porcentaje_capacitadas, 1) }}%
                         </span>
-                    </span>
-                </div>
-                
-                <div class="componente-item">
-                    <span class="componente-label">Puntos Ecológicos:</span>
-                    <span class="componente-value">
-                        <span class="badge badge-{{ $visita->residuosManejo->puntos_ecologicos ? 'success' : 'warning' }}">
-                            {{ $visita->residuosManejo->puntos_ecologicos ? 'SÍ' : 'NO' }}
-                        </span>
-                    </span>
-                </div>
-                
-                <div class="componente-item">
-                    <span class="componente-label">Pesa y Registra:</span>
-                    <span class="componente-value">
-                        <span class="badge badge-{{ $visita->residuosManejo->pesa_y_registra ? 'success' : 'warning' }}">
-                            {{ $visita->residuosManejo->pesa_y_registra ? 'SÍ' : 'NO' }}
-                        </span>
-                    </span>
-                </div>
-                
-                <div class="componente-item">
-                    <span class="componente-label">Acciones Minimizar Impacto:</span>
-                    <span class="componente-value">
-                        <span class="badge badge-{{ $visita->residuosManejo->acciones_minimizar_impacto ? 'success' : 'warning' }}">
-                            {{ $visita->residuosManejo->acciones_minimizar_impacto ? 'SÍ' : 'NO' }}
-                        </span>
-                    </span>
-                </div>
-            </div>
-            
-            @if($visita->residuosManejo->observaciones)
-            <div class="observations">
-                <strong>Observaciones:</strong> {{ $visita->residuosManejo->observaciones }}
-            </div>
+                    </div>
+                @endif
             @endif
-            @else
-            <div class="observations">
-                No se ha registrado información de manejo de residuos.
+
+            {{-- Certificado RESPEL --}}
+            <div class="componente-item">
+                <span class="componente-label">Certificado disposición final RESPEL:</span>
+                <span class="componente-value">
+                    {{ $visita->residuosManejo->certificado_final_respel ? 'SÍ' : 'NO' }}
+                </span>
             </div>
+
+            @if(
+                $visita->residuosManejo->certificado_final_respel &&
+                $visita->residuosManejo->imagen_certificado_respel
+            )
+                <div class="pdf-image-block">
+                    <p><strong>Peso del residuo:</strong> {{ $visita->residuosManejo->peso_respel }} kg</p>
+
+                    <img
+                        src="{{ Str::startsWith($visita->residuosManejo->imagen_certificado_respel, 'data:image')
+                            ? $visita->residuosManejo->imagen_certificado_respel
+                            : 'data:image/jpeg;base64,' . $visita->residuosManejo->imagen_certificado_respel }}"
+                        class="pdf-img"
+                    >
+                </div>
+            @endif
+
+            {{-- Manifiesto --}}
+            <div class="componente-item">
+                <span class="componente-label">Manifiesto transporte RESPEL:</span>
+                <span class="componente-value">
+                    {{ $visita->residuosManejo->manifiesto_transporte_respel ? 'SÍ' : 'NO' }}
+                </span>
+            </div>
+
+            @if(
+                $visita->residuosManejo->manifiesto_transporte_respel &&
+                $visita->residuosManejo->imagen_manifiesto_respel
+            )
+                <div class="pdf-image-block">
+                    <img
+                        src="{{ Str::startsWith($visita->residuosManejo->imagen_manifiesto_respel, 'data:image')
+                            ? $visita->residuosManejo->imagen_manifiesto_respel
+                            : 'data:image/jpeg;base64,' . $visita->residuosManejo->imagen_manifiesto_respel }}"
+                        class="pdf-img"
+                    >
+                </div>
             @endif
         </div>
+
+        @if($visita->residuosManejo->observaciones)
+            <div class="observations">
+                <strong>Observaciones:</strong><br>
+                {{ $visita->residuosManejo->observaciones }}
+            </div>
+        @endif
+    @else
+        <div class="observations">
+            No se ha registrado información de manejo de residuos.
+        </div>
+    @endif
+</div>
+
         
         {{-- Componente 8: SUSTANCIAS QUÍMICAS/BIOLÓGICAS --}}
         <div class="data-card no-break">
@@ -1373,78 +1391,82 @@
         </div>
         
         {{-- FIRMAS --}}
-        @if($visita->cierreVisitaAmbiental->firma_responsable || $visita->cierreVisitaAmbiental->firma_recibe || $visita->cierreVisitaAmbiental->firma_testigo)
-        <div class="firmas-container no-break">
-            <h3>FIRMAS</h3>
-            
-            <div style="margin-top: 15px;">
-                @if($visita->cierreVisitaAmbiental->firma_responsable)
-                <div class="firma-item">
-                    <div class="firma-label">Técnico Ambiental Responsable</div>
-                    @php
-                        $ruta_firma = storage_path('app/public/' . str_replace('storage/', '', $visita->cierreVisitaAmbiental->firma_responsable));
-                    @endphp
-                    @if(file_exists($ruta_firma))
-                        <img src="{{ $ruta_firma }}" style="max-height: 50px; max-width: 150px; margin: 5px auto; display: block;" alt="Firma Responsable">
-                    @else
-                        <div style="border: 1px dashed #ccc; width: 150px; height: 50px; margin: 5px auto;"></div>
-                    @endif
-                    <div class="firma-line"></div>
+       {{-- FIRMAS --}}
+                @if($visita->cierreVisitaAmbiental)
+                <div class="firmas-container no-break">
+                    <h3>FIRMAS</h3>
+
+                    <div style="margin-top: 15px; display: flex; gap: 20px;">
+                        
+                        @if($visita->cierreVisitaAmbiental->firma_responsable)
+                        <div class="firma-item" style="text-align:center;">
+                            <div class="firma-label">Técnico Ambiental Responsable</div>
+                            <img src="{{ $visita->cierreVisitaAmbiental->firma_responsable }}"
+                                style="max-height:60px; max-width:160px;">
+                            <div class="firma-line"></div>
+                        </div>
+                        @endif
+
+                        @if($visita->cierreVisitaAmbiental->firma_recibe)
+                        <div class="firma-item" style="text-align:center;">
+                            <div class="firma-label">Representante del Proveedor</div>
+                            <img src="{{ $visita->cierreVisitaAmbiental->firma_recibe }}"
+                                style="max-height:60px; max-width:160px;">
+                            <div class="firma-line"></div>
+                        </div>
+                        @endif
+
+                        @if($visita->cierreVisitaAmbiental->firma_testigo)
+                        <div class="firma-item" style="text-align:center;">
+                            <div class="firma-label">Testigo</div>
+                            <img src="{{ $visita->cierreVisitaAmbiental->firma_testigo }}"
+                                style="max-height:60px; max-width:160px;">
+                            <div class="firma-line"></div>
+                        </div>
+                        @endif
+
+                    </div>
                 </div>
                 @endif
-                
-                @if($visita->cierreVisitaAmbiental->firma_recibe)
-                <div class="firma-item">
-                    <div class="firma-label">Representante del Proveedor</div>
-                    @php
-                        $ruta_firma = storage_path('app/public/' . str_replace('storage/', '', $visita->cierreVisitaAmbiental->firma_recibe));
-                    @endphp
-                    @if(file_exists($ruta_firma))
-                        <img src="{{ $ruta_firma }}" style="max-height: 50px; max-width: 150px; margin: 5px auto; display: block;" alt="Firma Recibe">
-                    @else
-                        <div style="border: 1px dashed #ccc; width: 150px; height: 50px; margin: 5px auto;"></div>
-                    @endif
-                    <div class="firma-line"></div>
-                </div>
-                @endif
-                
-                @if($visita->cierreVisitaAmbiental->firma_testigo)
-                <div class="firma-item">
-                    <div class="firma-label">Testigo</div>
-                    @php
-                        $ruta_firma = storage_path('app/public/' . str_replace('storage/', '', $visita->cierreVisitaAmbiental->firma_testigo));
-                    @endphp
-                    @if(file_exists($ruta_firma))
-                        <img src="{{ $ruta_firma }}" style="max-height: 50px; max-width: 150px; margin: 5px auto; display: block;" alt="Firma Testigo">
-                    @else
-                        <div style="border: 1px dashed #ccc; width: 150px; height: 50px; margin: 5px auto;"></div>
-                    @endif
-                    <div class="firma-line"></div>
-                </div>
-                @endif
-            </div>
-        </div>
-        @endif
+
         
         {{-- IMÁGENES DE EVIDENCIA --}}
-        @php
-            $imagenes = [];
-            if ($visita->cierreVisitaAmbiental && $visita->cierreVisitaAmbiental->imagenes) {
-                $imagenes = is_array($visita->cierreVisitaAmbiental->imagenes) 
-                    ? $visita->cierreVisitaAmbiental->imagenes 
-                    : json_decode($visita->cierreVisitaAmbiental->imagenes, true) ?? [];
-                
-                $imagenes = array_map(function($img) {
-                    $cleaned = str_replace('\/', '/', $img);
-                    if (strpos($cleaned, 'storage/') !== 0) {
-                        $cleaned = 'storage/' . ltrim($cleaned, '/');
-                    }
-                    return $cleaned;
-                }, $imagenes);
-            }
-        @endphp
-        
-        @if(count($imagenes) > 0)
+       @php
+                $imagenes = [];
+                if ($visita->cierreVisitaAmbiental && $visita->cierreVisitaAmbiental->imagenes) {
+                    $imagenes = is_array($visita->cierreVisitaAmbiental->imagenes)
+                        ? $visita->cierreVisitaAmbiental->imagenes
+                        : json_decode($visita->cierreVisitaAmbiental->imagenes, true) ?? [];
+                }
+            @endphp
+
+            @if(count($imagenes))
+            <div class="page-break"></div>
+            @if(count($imagenes))
+
+<h3 style="margin-bottom:10px;">IMÁGENES DE EVIDENCIA</h3>
+
+<table width="100%" cellpadding="6" cellspacing="0">
+    <tr>
+    @foreach($imagenes as $i => $img)
+        @if(str_starts_with($img, 'data:image'))
+        <td width="50%" align="center" style="padding:10px;">
+            <img src="{{ $img }}"
+                 style="max-width:260px; max-height:200px; border:1px solid #ccc;">
+        </td>
+
+        {{-- salto de fila cada 2 --}}
+        @if(($i + 1) % 2 === 0)
+            </tr><tr>
+        @endif
+        @endif
+    @endforeach
+    </tr>
+</table>
+@endif
+
+            @endif
+
         <div class="page-break"></div>
         
         {{-- Encabezado de empresa --}}
@@ -1455,11 +1477,7 @@
         </div>
         
         <div class="section">
-            <h2 style="text-align: center; border-bottom: none; margin-bottom: 15px;">REGISTRO FOTOGRÁFICO DE LA VISITA AMBIENTAL</h2>
             
-            <div style="text-align: center; font-size: 10px; color: #666; margin-bottom: 10px;">
-                (Se adjuntan {{ count($imagenes) }} imágenes de evidencia)
-            </div>
             
             @php
                 $imagenesPorPagina = 2;
@@ -1467,45 +1485,11 @@
             @endphp
             
             @for($i = 0; $i < $totalImagenes; $i += $imagenesPorPagina)
-                @if($i > 0)
-                    <div class="page-break"></div>
-                    <div class="company-header">
-                        <h3>Palmas Oleaginosas</h3>
-                        <h4>BUCARELIA S.A.S</h4>
-                        <p>Nit. 860.009.787-9</p>
-                    </div>
-                @endif
                 
-                <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; page-break-inside: avoid;">
-                    @for($j = $i; $j < min($i + $imagenesPorPagina, $totalImagenes); $j++)
-                        <div style="text-align: center; margin: 0;">
-                            @php
-                                $ruta_completa = storage_path('app/public/' . str_replace('storage/', '', $imagenes[$j]));
-                            @endphp
-                            @if(file_exists($ruta_completa))
-                                <img src="{{ $ruta_completa }}" class="evidence-image" alt="Foto {{ $j + 1 }}">
-                            @else
-                                <div style="width: 80mm; height: 60mm; background: #f5f5f5; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; border-radius: 3px;">
-                                    <span style="font-size: 10px; color: #999;">Imagen no disponible</span>
-                                </div>
-                            @endif
-                            <div style="font-size: 9px; margin-top: 5px; color: #666; font-weight: bold;">
-                                Evidencia {{ $j + 1 }}
-                            </div>
-                        </div>
-                    @endfor
-                </div>
             @endfor
         </div>
         @endif
-        @else
-        <div class="section">
-            <h2>4. CIERRE DE VISITA</h2>
-            <div class="intro-text">
-                La visita ambiental aún no ha sido cerrada. No se cuenta con observaciones finales, recomendaciones o firmas.
-            </div>
-        </div>
-        @endif
+   
         
     </div> {{-- Cierre del .content --}}
     
@@ -1514,4 +1498,22 @@
         Página <span class="pagenum"></span>
     </div>
 </body>
+<style>
+    .pdf-img {
+    max-width: 60%;
+    max-height: 250px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.pdf-image-block {
+    margin: 10px 0 15px 0;
+}
+
+.no-break {
+    page-break-inside: avoid;
+}
+
+</style>
 </html>

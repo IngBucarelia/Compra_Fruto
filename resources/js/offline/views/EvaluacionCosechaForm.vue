@@ -1,7 +1,21 @@
 <template>
-  <div class="offline-container">
+  <div class="offline-container offline-form-container" style="width:1000px !important;background-color: rgba(46, 125, 50, 0.05) !important;">
     <h2 class="offline-title">🌱 Evaluación Cosecha - Registros Previos</h2>
     <div class="row mb-4">
+      <div class="col-md-6" v-if="lote && lote.formData">
+        <div class="card border-primary mb-3">
+          <div class="card-header bg-primary text-white">
+            📍 Información del Lote
+          </div>
+          <div class="card-body">
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Nombre:</strong> {{ lote.formData.nombre || 'N/A' }}</li>
+              <li class="list-group-item"><strong>Área Total:</strong> {{ lote.formData.area_total || '0' }} ha</li>
+              <li class="list-group-item"><strong>Ciclos de Cosecha:</strong> {{ lote.formData.ciclos_cosecha || '0' }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
       <!-- 🧾 Módulos previos -->
       <div class="accordion mb-4" id="accordionArea">
         <div class="accordion-item">
@@ -27,235 +41,216 @@
               class="accordion-body"
               style="background-color: rgb(209, 241, 209) !important; color: rgb(31, 32, 34)"
             >
-              <!-- ⭐⭐ INFORMACIÓN GENERAL DE LA FINCA ⭐⭐ -->
-              <div v-if="areas.length > 0" class="mb-4">
-                <div class="card shadow-sm border-success">
-                  <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">
-                      <i class="fas fa-chart-bar me-2"></i>
-                      Información General de la Finca
-                    </h5>
-                  </div>
-                  <div class="card-body">
-                    <div class="row">
-                      <div class="col-md-6">
-                        <div class="info-box-general mb-3">
-                          <label class="fw-bold">
-                            <i class="fas fa-ruler-combined me-2"></i>
-                            Área Total Finca:
-                          </label>
-                          <div class="info-value">
-                            {{ getInformacionGeneral('area_total_finca_hectareas') }} Ha
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="info-box-general mb-3">
-                          <label class="fw-bold">
-                            <i class="fas fa-tree me-2"></i>
-                            Total de Palmas:
-                          </label>
-                          <div class="info-value">
-                            {{ getInformacionGeneral('numero_palmas_total_finca') }}
-                            <small class="text-muted ms-2">(incluye Orden Plantis)</small>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div class="row">
-                      <div class="col-md-6">
-                        <div class="info-box-general mb-3">
-                          <label class="fw-bold">
-                            <i class="fas fa-sync-alt me-2"></i>
-                            Ciclos de Cosecha:
-                          </label>
-                          <div class="info-value">
-                            {{ getInformacionGeneral('ciclos_cosecha') }}
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="info-box-general mb-3">
-                          <label class="fw-bold">
-                            <i class="fas fa-weight-hanging me-2"></i>
-                            Producción Total:
-                          </label>
-                          <div class="info-value">
-                            {{ getInformacionGeneral('produccion_toneladas_por_mes') }} Ton/Mes
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <!-- Desglose del total de palmas -->
-                    <div class="row mt-3 bg-light p-3 rounded">
-                      <div class="col-12">
-                        <h6 class="mb-2">
-                          <i class="fas fa-list-ol me-2"></i>
-                          Desglose del Total de Palmas
-                        </h6>
-                        <div class="row">
-                          <div class="col-md-4">
-                            <small class="d-block">
-                              <span class="badge bg-info me-2">🌱</span>
-                              <strong>Desarrollo:</strong> {{ calcularTotalDesarrollo() }}
-                            </small>
-                          </div>
-                          <div class="col-md-4">
-                            <small class="d-block">
-                              <span class="badge bg-success me-2">🌳</span>
-                              <strong>Producción:</strong> {{ calcularTotalProduccionPalmas() }}
-                            </small>
-                          </div>
-                          <div class="col-md-4">
-                            <small class="d-block">
-                              <span class="badge bg-warning me-2">📋</span>
-                              <strong>Orden Plantis:</strong> {{ calcularTotalOrdenPlantis() }}
-                            </small>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
               
-              <!-- ⭐⭐ ÁREAS INDIVIDUALES ⭐⭐ -->
-              <div v-if="areas.length > 0">
-                <h5 class="mb-3 mt-4">
-                  <i class="fas fa-map-marked-alt me-2"></i>
-                  Áreas Individuales ({{ areas.length }})
-                </h5>
-                
-                <div class="row">
-                  <div
-                    v-for="(area, index) in areas"
-                    :key="area.local_id || index"
-                    class="col-md-6 mb-3"
-                  >
-                    <div class="card h-100 shadow-sm border-primary">
-                      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                        <div>
-                          <h6 class="mb-0">
-                            <i class="fas fa-seedling me-2"></i>
-                            Área #{{ index + 1 }}
-                          </h6>
-                          <small class="opacity-75">
-                            ID: {{ area.local_id?.substring(0, 8) || 'N/A' }}
-                          </small>
-                        </div>
-                        <span class="badge" :class="getEstadoBadgeClass(area.estado)">
-                          {{ area.estado === 'produccion' ? 'Producción' : 'Desarrollo' }}
-                        </span>
+  <!-- ⭐⭐ INFORMACIÓN GENERAL DE LA FINCA ⭐⭐ -->
+                  <div v-if="areasInfo.length > 0" class="mb-4">
+                    <div class="card shadow-sm border-success">
+                      <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                          <i class="fas fa-chart-bar me-2"></i>
+                          Información General de la Finca
+                        </h5>
                       </div>
-                      
                       <div class="card-body">
-                        <!-- Información básica -->
-                        <div class="row mb-2">
-                          <div class="col-6">
-                            <small class="text-muted d-block">Variedad</small>
-                            <strong>{{ area.variedad || 'N/A' }}</strong>
-                          </div>
-                          <div class="col-6">
-                            <small class="text-muted d-block">Material</small>
-                            <strong>{{ area.material || 'N/A' }}</strong>
+                        <div class="row">
+                         <div class="row mb-4"  v-if="lote">
+                            <div class="col-md-3">
+                              <div class="kpi-card">
+                                <small>Nombre Lote</small>
+                                <h3>{{ lote.nombre }}</h3>
+                                <small>Área Total</small>
+                                <h3>{{ lote.area_total }}</h3>
+                                <span>Hectáreas</span>
+                              </div>
+                            </div>
+
+                            <div class="col-md-3">
+                              <div class="kpi-card">
+                                <small>Producción</small>
+                                <h3>{{ lote.produccion_mensual }}</h3>
+                                <span>Ton/Mes</span>
+                                <small>Palmas Producción</small>
+                                <h3>{{ lote.palmas_produccion_total }}</h3>
+                                <span>Unidades</span>
+                                <small>Palmas Desarrollo</small>
+                                <h3>{{ lote.palmas_desarrollo_total }}</h3>
+                                <span>Unidades</span>
+                              </div>
+                            </div>
+
+                            
+
                           </div>
                         </div>
-                        
-                        <div class="row mb-3">
+                        <!-- Desglose del total de palmas -->
+                        <div class="row mt-3 bg-light p-3 rounded">
                           <div class="col-12">
-                            <small class="text-muted d-block">Año de Siembra</small>
-                            <strong>{{ area.anio_siembra || 'N/A' }}</strong>
-                          </div>
-                        </div>
-                        
-                        <!-- Información específica según estado -->
-                        <div v-if="area.estado === 'desarrollo'" class="bg-info bg-opacity-10 p-2 rounded mb-2">
-                          <h6 class="text-info mb-2">
-                            <i class="fas fa-seedling me-2"></i>
-                            Información de Desarrollo
+                          <h6 class="mb-2">
+                            <i class="fas fa-list-ol me-2"></i>
+                            Desglose del Total de Palmas
                           </h6>
                           <div class="row">
-                            <div class="col-6">
-                              <small class="text-muted d-block">Área (Ha)</small>
-                              <strong>{{ area.area_palmas_desarrollo_hectareas || '0.00' }}</strong>
+                            <div class="col-md-4">
+                              <small class="d-block">
+                                <span class="badge bg-info me-2">🌱</span>
+                                <strong>Desarrollo:</strong> {{ calcularTotalDesarrollo() }}
+                              </small>
                             </div>
-                            <div class="col-6">
-                              <small class="text-muted d-block">N° Palmas</small>
-                              <strong>{{ area.numero_palmas_desarrollo || '0' }}</strong>
+                            <div class="col-md-4">
+                              <small class="d-block">
+                                <span class="badge bg-success me-2">🌳</span>
+                                <strong>Producción:</strong> {{ calcularTotalProduccionPalmas() }}
+                              </small>
                             </div>
-                          </div>
-                        </div>
-                        
-                        <div v-if="area.estado === 'produccion'" class="bg-success bg-opacity-10 p-2 rounded mb-2">
-                          <h6 class="text-success mb-2">
-                            <i class="fas fa-tree me-2"></i>
-                            Información de Producción
-                          </h6>
-                          <div class="row">
-                            <div class="col-6">
-                              <small class="text-muted d-block">Área (Ha)</small>
-                              <strong>{{ area.area_palmas_produccion_hectareas || '0.00' }}</strong>
-                            </div>
-                            <div class="col-6">
-                              <small class="text-muted d-block">N° Palmas</small>
-                              <strong>{{ area.numero_palmas_produccion || '0' }}</strong>
+                            <div class="col-md-4">
+                              <small class="d-block">
+                                <span class="badge bg-warning me-2">📋</span>
+                                <strong>Orden Plantis:</strong> {{ calcularTotalOrdenPlantis() }}
+                              </small>
                             </div>
                           </div>
                         </div>
-                        
-                        <!-- Información de Orden Plantis -->
-                        <div v-if="area.aplica_orden_plantis" class="bg-warning bg-opacity-10 p-2 rounded">
-                          <h6 class="text-warning mb-2">
-                            <i class="fas fa-clipboard-check me-2"></i>
-                            Orden Plantis
-                          </h6>
-                          <div class="row">
-                            <div class="col-6">
-                              <small class="text-muted d-block">N° Orden</small>
-                              <strong>{{ area.orden_plantis_numero || 'N/A' }}</strong>
-                            </div>
-                            <div class="col-6">
-                              <small class="text-muted d-block">N° Plantas</small>
-                              <strong>{{ area.numero_plantas_orden_plantis || '0' }}</strong>
-                            </div>
-                          </div>
-                          <div class="row mt-1">
-                            <div class="col-12">
-                              <small class="text-muted d-block">Estado</small>
-                              <span class="badge" :class="getOrdenPlantisBadgeClass(area.estado_oren_plantis)">
-                                {{ area.estado_oren_plantis === 'produccion' ? 'Producción' : 'Desarrollo' }}
-                              </span>
-                            </div>
-                          </div>
                         </div>
-                        
-                        <!-- Estado si no aplica Orden Plantis -->
-                        <div v-else class="text-center mt-2">
-                          <small class="text-muted">
-                            <i class="fas fa-times-circle me-1"></i>
-                            No aplica Orden Plantis
-                          </small>
-                        </div>
-                      </div>
-                      
-                      <div class="card-footer bg-transparent">
-                        <small class="text-muted">
-                          <i class="fas fa-calendar me-1"></i>
-                          {{ formatDate(area.fecha_guardado) }}
-                        </small>
                       </div>
                     </div>
                   </div>
+                  
+                  <!-- ⭐⭐ ÁREAS INDIVIDUALES ⭐⭐ -->
+                  <div v-if="areasInfo.length > 0">
+                    <h5 class="mb-3 mt-4">
+                      <i class="fas fa-map-marked-alt me-2"></i>
+                      Áreas Individuales ({{ areasInfo.length }})
+                    </h5>
+                    
+                    <div class="row">
+                      <div
+                        v-for="(area, index) in areasInfo"
+                        :key="area.local_id"
+                        class="col-md-6 mb-3"
+                      >
+                        <div class="card h-100 shadow-sm border-primary">
+                          <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <div>
+                              <h6 class="mb-0">
+                                <i class="fas fa-seedling me-2"></i>
+                                Área #{{ index + 1 }}
+                              </h6>
+                              <small class="opacity-75">
+                                ID: {{ area.local_id?.substring(0, 8) || 'N/A' }}
+                              </small>
+                            </div>
+                            <span class="badge" :class="getEstadoBadgeClass(area.estado)">
+                              {{ area.estado === 'produccion' ? 'Producción' : 'Desarrollo' }}
+                            </span>
+                          </div>
+                          
+                          <div class="card-body">
+                            <!-- Información básica -->
+                            <div class="row mb-2">
+                              <div class="col-6">
+                                <small class="text-muted d-block">Variedad</small>
+                                <strong>{{ area.variedad || 'N/A' }}</strong>
+                              </div>
+                              <div class="col-6">
+                                <small class="text-muted d-block">Material</small>
+                                <strong>{{ area.material || 'N/A' }}</strong>
+                              </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                              <div class="col-12">
+                                <small class="text-muted d-block">Año de Siembra</small>
+                                <strong>{{ area.anio_siembra || 'N/A' }}</strong>
+                              </div>
+                            </div>
+                            
+                            <!-- Información específica según estado -->
+                            <div v-if="area.estado === 'desarrollo'" class="bg-info bg-opacity-10 p-2 rounded mb-2">
+                              <h6 class="text-info mb-2">
+                                <i class="fas fa-seedling me-2"></i>
+                                Información de Desarrollo
+                              </h6>
+                              <div class="row">
+                                <div class="col-6">
+                                  <small class="text-muted d-block">Área (Ha)</small>
+                                  <strong>{{ area.area_palmas_desarrollo_hectareas || '0.00' }}</strong>
+                                </div>
+                                <div class="col-6">
+                                  <small class="text-muted d-block">N° Palmas</small>
+                                  <strong>{{ area.numero_palmas_desarrollo || '0' }}</strong>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div v-if="area.estado === 'produccion'" class="bg-success bg-opacity-10 p-2 rounded mb-2">
+                              <h6 class="text-success mb-2">
+                                <i class="fas fa-tree me-2"></i>
+                                Información de Producción
+                              </h6>
+                              <div class="row">
+                                <div class="col-6">
+                                  <small class="text-muted d-block">Área (Ha)</small>
+                                  <strong>{{ area.area_palmas_produccion_hectareas || '0.00' }}</strong>
+                                </div>
+                                <div class="col-6">
+                                  <small class="text-muted d-block">N° Palmas</small>
+                                  <strong>{{ area.numero_palmas_produccion || '0' }}</strong>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <!-- Información de Orden Plantis -->
+                            <div v-if="area.aplica_orden_plantis" class="bg-warning bg-opacity-10 p-2 rounded">
+                              <h6 class="text-warning mb-2">
+                                <i class="fas fa-clipboard-check me-2"></i>
+                                Orden Plantis
+                              </h6>
+                              <div class="row">
+                                <div class="col-6">
+                                  <small class="text-muted d-block">N° Orden</small>
+                                  <strong>{{ area.orden_plantis_numero || 'N/A' }}</strong>
+                                </div>
+                                <div class="col-6">
+                                  <small class="text-muted d-block">N° Plantas</small>
+                                  <strong>{{ area.numero_plantas_orden_plantis || '0' }}</strong>
+                                </div>
+                              </div>
+                              <div class="row mt-1">
+                                <div class="col-12">
+                                  <small class="text-muted d-block">Estado</small>
+                                  <span class="badge" :class="getOrdenPlantisBadgeClass(area.estado_oren_plantis)">
+                                    {{ area.estado_oren_plantis === 'produccion' ? 'Producción' : 'Desarrollo' }}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <!-- Estado si no aplica Orden Plantis -->
+                            <div v-else class="text-center mt-2">
+                              <small class="text-muted">
+                                <i class="fas fa-times-circle me-1"></i>
+                                No aplica Orden Plantis
+                              </small>
+                            </div>
+                          </div>
+                          
+                          <div class="card-footer bg-transparent">
+                            <small class="text-muted">
+                              <i class="fas fa-calendar me-1"></i>
+                              {{ formatDate(area.fecha_guardado) }}
+                            </small>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <p v-else class="text-muted">No se ha registrado área para esta visita.</p>
                 </div>
               </div>
-              
-              <p v-else class="text-muted">No se ha registrado área para esta visita.</p>
             </div>
           </div>
-        </div>
-      </div>
+
 
       <!-- Tarjeta: Fertilizaciones -->
       <div class="col-md-6">
@@ -281,98 +276,53 @@
         </div>
       </div>
 
-      <!-- Polinizaciones -->
-      <div class="col-md-6">
-        <div class="card border-info">
+      <div v-if="polinizaciones.length > 0">
+        <h4 class="mb-3">Polinizaciones Registradas</h4>
+        <div v-for="(poli, index) in polinizaciones" :key="poli.local_id" class="card border-info form-group mb-3">
           <div class="card-header bg-info text-white">
-            🌸 Polinizaciones Registradas
+            🌸 Polinización #{{ index + 1 }}
           </div>
           <div class="card-body">
-            <div v-if="polinizaciones.length > 0">
-              <div v-for="(poli, index) in polinizaciones" :key="poli.local_id || index" class="mb-3">
-                <h5>Polinización #{{ index + 1 }}</h5>
-                <ul class="list-group list-group-flush">
-                  <li class="list-group-item"><strong>Fecha:</strong> {{ poli.fecha }}</li>
-                  <li class="list-group-item"><strong>N° Pases:</strong> {{ poli.n_pases }}</li>
-                  <li class="list-group-item"><strong>Ciclos:</strong> {{ poli.ciclos_ronda }}</li>
-                  <li class="list-group-item"><strong>ANA:</strong> {{ poli.ana }} ({{ poli.tipo_ana }})</li>
-                  <li class="list-group-item"><strong>Talco:</strong> {{ poli.talco }} kg</li>
-                </ul>
-              </div>
-            </div>
-            <p v-else class="text-muted">No hay polinizaciones registradas.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sanidad -->
-      <div class="col-md-6">
-        <div class="card border-danger mb-3">
-          <div class="card-header bg-danger text-white">🦠 Sanidad</div>
-          <div class="card-body" v-if="sanidad">
             <ul class="list-group list-group-flush">
-              <!-- Enfermedades -->
-              <li v-if="sanidad.enfermedades && sanidad.enfermedades.length > 0" class="list-group-item">
-                <h6>Enfermedades:</h6>
-                <ul class="list-group list-group-flush">
-                  <li v-for="(enf, eIndex) in sanidad.enfermedades" :key="eIndex" class="list-group-item">
-                    <strong>Nombre:</strong> {{ enf.nombre || '-' }},
-                    <strong>Estado (%):</strong> {{ enf.estado || '-' }}
-                  </li>
-                </ul>
-              </li>
-              <li v-else class="list-group-item text-muted">No hay enfermedades registradas.</li>
-
-              <!-- Plagas -->
-              <li v-if="sanidad.plagas && sanidad.plagas.length > 0" class="list-group-item">
-                <h6>Plagas:</h6>
-                <ul class="list-group list-group-flush">
-                  <li v-for="(pla, pIndex) in sanidad.plagas" :key="pIndex" class="list-group-item">
-                    <strong>Nombre:</strong> {{ pla.nombre || '-' }},
-                    <strong>Estado:</strong> {{ pla.estado || '-' }}
-                  </li>
-                </ul>
-              </li>
-              <li v-else class="list-group-item text-muted">No hay plagas registradas.</li>
-
-              <!-- Censo y ciclos -->
-              <li v-if="sanidad.censo_enfermedades !== undefined" class="list-group-item">
-                <strong>Censo de enfermedades:</strong> {{ sanidad.censo_enfermedades ? 'Sí' : 'No' }}
-              </li>
-              <li v-if="sanidad.ciclos_lectura_enfermedades" class="list-group-item">
-                <strong>Ciclos lectura enfermedades:</strong> {{ sanidad.ciclos_lectura_enfermedades }}
-              </li>
-              <li v-if="sanidad.ciclos_lectura_plagas" class="list-group-item">
-                <strong>Ciclos lectura plagas:</strong> {{ sanidad.ciclos_lectura_plagas }}
-              </li>
-
-              <!-- Otros y observaciones -->
-              <li v-if="sanidad.otros" class="list-group-item">
-                <strong>Otros:</strong> {{ sanidad.otros }}
-              </li>
-              <li v-if="sanidad.observaciones" class="list-group-item">
-                <strong>Observaciones:</strong> {{ sanidad.observaciones }}
-              </li>
-
-              <!-- Trampas -->
-              <li v-if="sanidad.trampas && sanidad.trampas.length > 0" class="list-group-item">
-                <h6 class="mt-2">Trampas de Palmarum:</h6>
-                <ul class="list-group list-group-flush">
-                  <li v-for="(trampa, index) in sanidad.trampas" :key="index" class="list-group-item">
-                    Ciclos: {{ trampa.ciclos || '-' }}, Machos: {{ trampa.machos }}, Hembras: {{ trampa.hembras }}
-                  </li>
-                </ul>
-              </li>
-              <li v-else class="list-group-item text-muted">
-                No hay trampas registradas.
-              </li>
+              <li class="list-group-item"><strong>Fecha:</strong> {{ poli.fecha }}</li>
+              <li class="list-group-item"><strong>N° Pases:</strong> {{ poli.n_pases }}</li>
+              <li class="list-group-item"><strong>Ciclos:</strong> {{ poli.ciclos_ronda }}</li>
+              <li class="list-group-item"><strong>ANA:</strong> {{ poli.ana }} ({{ poli.tipo_ana }})</li>
+              <li class="list-group-item"><strong>Talco:</strong> {{ poli.talco }} kg</li>
             </ul>
           </div>
-          <p v-else class="text-muted card-body">Sin sanidad registrada.</p>
         </div>
       </div>
+      <p v-else class="text-muted">No hay polinizaciones registradas.</p>   
 
-      <!-- Tarjeta: Suelo -->
+     <!-- Sanidad -->
+<div class="col-md-6">
+  <div class="card border-danger mb-3">
+    <div class="card-header bg-danger text-white">🦠 Sanidad</div>
+    <div class="card-body" v-if="sanidad">
+      <ul class="list-group list-group-flush">
+        <li v-if="(sanidad.formData?.enfermedades || sanidad.enfermedades)?.length > 0" class="list-group-item">
+          <h6>Enfermedades:</h6>
+          <ul>
+            <li v-for="(enf, eIndex) in (sanidad.formData?.enfermedades || sanidad.enfermedades)" :key="eIndex">
+              <strong>Nombre:</strong> {{ enf.nombre }}, <strong>Estado:</strong> {{ enf.estado }}%
+            </li>
+          </ul>
+        </li>
+        <li v-if="(sanidad.formData?.trampas || sanidad.trampas)?.length > 0" class="list-group-item">
+          <h6>Trampas:</h6>
+          <ul>
+            <li v-for="(trampa, i) in (sanidad.formData?.trampas || sanidad.trampas)" :key="i">
+              Ciclos: {{ trampa.ciclos }}, Machos: {{ trampa.machos }}, Hembras: {{ trampa.hembras }}
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div v-else class="card-body text-muted">Sin sanidad registrada.</div>
+  </div>
+</div>
+ <!-- Tarjeta: Suelo -->
       <div class="col-md-6" v-if="suelo">
         <div class="card border-warning">
           <div class="card-header bg-warning text-white">
@@ -386,29 +336,35 @@
             </ul>
           </div>
         </div>
-      </div>
+   </div>
 
-      <!-- Labores de Cultivo -->
-      <div class="col-12" v-if="laboresCultivo && laboresCultivo.length > 0">
-        <div class="card border-success">
-          <div class="card-header bg-success text-white">🚜 Labores de Cultivo</div>
-          <div class="card-body">
-            <div v-for="(labor, index) in laboresCultivo" :key="index" class="mb-3">
-              <strong>📅 {{ formatDate(labor.created_at) }}</strong>
-              <div class="labor-details">
-                <div><strong>Tipo Planta:</strong> {{ ucfirst(labor.tipo_planta) }}</div>
-                <div v-for="(label, key) in camposLabores" :key="key">
-                  <span>{{ label }}:</span>
-                  <strong>{{ labor[key] || 0 }}%</strong>
-                </div>
-              </div>
-              <p v-if="labor.observaciones"><strong>Observaciones:</strong> {{ labor.observaciones }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="container mt-4">
+  <h2 class="mb-4">📋 Resumen de Labores Registradas</h2>
+  
+  <div v-for="(labor, index) in laboresGuardadas" :key="labor.id" class="card mb-4 p-3 shadow-sm border-success">
+    <div class="card-header bg-success text-white">
+      <h5>Labor #{{ index + 1 }} - Planta: {{ labor.data.tipo_planta || 'No especificado' }}</h5>
     </div>
 
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-6">
+          <strong>Ubicación Hoja:</strong> {{ labor.data.lugar_ubicacion_hoja || '-' }}
+        </div>
+      </div>
+
+      <div v-for="(config, key) in criteriosConfig" :key="key" class="mt-3 p-2 border rounded">
+        <div class="d-flex justify-content-between">
+          <strong>{{ config.titulo }}</strong>
+          <span class="badge bg-info">
+            Cumplimiento: {{ (labor.data.porcentajes && labor.data.porcentajes[key] !== undefined) ? labor.data.porcentajes[key] : 0 }}%
+          </span>
+        </div>
+        
+        </div>
+    </div>
+  </div>
+</div></div>
     <h2 class="offline-title">🌴 Evaluación de Cosecha (Modo Offline)</h2>
 
     <!-- Contenedor para formularios de evaluación -->
@@ -659,12 +615,15 @@ export default {
   data() {
     return {
       visitaId: null,
+      loteId: null,
       areas: [],
+      areasInfo: [],
       fertilizaciones: [],
       polinizaciones: [],
       sanidad: null,
       suelo: null,
       laboresCultivo: [],
+      laboresGuardadas: [],
       evaluacionesForms: [],
       evaluacionesGuardadas: [],
       canSync: navigator.onLine,
@@ -715,19 +674,99 @@ export default {
         'hojas_rojas': 'Hojas rojas',
         'anillos': 'Anillos',
         'corte_en_v': 'Corte en V'
-      }
+      },
+      criteriosConfig: {
+        labor_polinizacion: { titulo: '1. Polinización', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Realiza apertura de bráctea mayor al 80% de la flor' },
+            { index: 2, texto: 'Se evidencian racimos con conformación mayor al 70%' },
+            { index: 3, texto: 'Lleva registro de campo de la labor' }
+        ]},
+        limpieza_calle: { titulo: '2. Limpieza de calles', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Realiza corte de malezas en el área de la calle' },
+            { index: 2, texto: 'El ancho de la calle permite la ejecución' },
+            { index: 3, texto: 'El alto de la cobertura no supera los 20 cm' }
+        ]},
+        limpieza_plato: { titulo: '3. Limpieza de plato', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Ancho adecuado (1,5 a 2 m)' },
+            { index: 2, texto: 'Libre de hojas y residuos' },
+            { index: 3, texto: 'Se realiza recolección de pepa' }
+        ]},
+        poda: { titulo: '4. Poda', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Corte a no más de 4 cm del estípite' },
+            { index: 2, texto: 'Cantidad adecuada de hojas' },
+            { index: 3, texto: 'No menos de 36 hojas funcionales' }
+        ]},
+        fertilizacion: { titulo: '5. Fertilización y enmiendas', tipo: 'checkbox', ponderacion: 25.0, opciones: [
+            { index: 1, texto: 'Plan según análisis' },
+            { index: 2, texto: 'Realiza aplicación de enmiendas' },
+            { index: 3, texto: 'Aplicación en forma y lugar correcto' },
+            { index: 4, texto: 'Lleva registros' }
+        ]},
+        ubicacion_tusa_fibra: { titulo: '6. Ubicación de biomasa', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Lleva registros' },
+            { index: 2, texto: 'Aplicación alrededor del plato' },
+            { index: 3, texto: 'Distribución uniforme' }
+        ]},
+        ubicacion_hoja: { titulo: '7. Ubicación de la hoja', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Aprovechamiento materia orgánica' },
+            { index: 2, texto: 'Ubicación en palera' },
+            { index: 3, texto: 'Cortes y disposición adecuada' }
+        ]},
+        plantas_nectariferas: { titulo: '8. Plantas nectaríferas', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Área de producción' },
+            { index: 2, texto: 'Plantas establecidas' },
+            { index: 3, texto: 'Mantenimiento realizado' }
+        ]},
+        cobertura: { titulo: '9. Cobertura', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Cobertura establecida' },
+            { index: 2, texto: 'Ubicación calle palera' },
+            { index: 3, texto: 'No cuenta con cobertura' }
+        ]},
+        labor_cosecha: { titulo: '10. Labor de cosecha', tipo: 'checkbox', ponderacion: 20.0, opciones: [
+            { index: 1, texto: 'Diligencia registros' },
+            { index: 2, texto: 'Corte adecuado de hojas' },
+            { index: 3, texto: 'Dispone hojas cortadas' },
+            { index: 4, texto: 'Recolección de pepa' },
+            { index: 5, texto: 'Recolección de todos los racimos' }
+        ]},
+        labor_recoleccion_fruta: { titulo: '11. Recolección de la fruta', tipo: 'select', opciones: [
+            { index: 1, texto: 'Mismo día (100%)', valorPorcentaje: 100 },
+            { index: 2, texto: '1 a 2 días después (50%)', valorPorcentaje: 50 },
+            { index: 3, texto: '3 o más días (0%)', valorPorcentaje: 0 }
+        ]},
+        drenajes: { titulo: '12. Drenajes', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Cuenta con sistema de drenajes' },
+            { index: 2, texto: 'Mantenimiento realizado' },
+            { index: 3, texto: 'Cuenta con paso mular' }
+        ]}
+      },
     };
   },
+  watch: {
+    '$route.params.visitaId': {
+      handler(newVal, oldVal) {
+        if (newVal) {
+          this.visitaId = newVal;
+          this.cargarDatosPrevios(); // Recarga los datos cuando cambia la ID
+        }
+      },
+      immediate: true // Ejecuta la lógica apenas se crea el componente
+    }
+  },
   async mounted() {
-    this.visitaId = new URLSearchParams(window.location.search).get('visita_id') || 
-                    localStorage.getItem('visita_id');
-    localStorage.setItem('visita_id', this.visitaId);
+    this.visitaId = this.$route.params.visitaId;
+    this.loteId = this.$route.params.loteId;
+    const all = await getAllDataFromStore('labores_cultivo');
+    // Filtramos para que solo muestre las de esta visita
+    this.laboresGuardadas = all.filter(l => l.visita_id == this.visitaId);
+    console.log("VISITA:", this.visitaId);
+    console.log("LOTE:", this.loteId);
+    this.sanidad = await getFormDataByVisita('sanidad', this.visitaId);
 
+    await this.cargarDatosPrevios();
     // Cargar datos previos
-    await this.loadDatosPrevios();
     // Cargar evaluaciones existentes
-    await this.loadEvaluacionesExistentes();
-    
+    await this.loadEvaluacionesExistentes();    
     // Si no hay evaluaciones, añadir una por defecto
     if (this.evaluacionesForms.length === 0) {
       this.addEvaluacionForm();
@@ -741,6 +780,65 @@ export default {
     window.removeEventListener('offline', this.updateOnlineStatus);
   },
   methods: {
+     async cargarDatosPrevios() {
+      try {
+        const visitaId = this.visitaId;
+        const vId = String(this.visitaId);
+        // Cargar áreas
+        const allAreas = await getAllDataFromStore('area');
+        this.areasInfo = allAreas.filter(a => a.visita_id == visitaId);
+
+        //fertilizaciones 
+        const allFertilizaciones = await getAllDataFromStore('fertilizacion');
+        this.fertilizaciones = allFertilizaciones.filter(fert => fert.visita_id == this.visitaId);
+
+        // Cargar polinizaciones (¡Asegúrate de usar la variable correcta!)
+        const allPoli = await getAllDataFromStore('polinizacion');
+        this.polinizaciones = allPoli.filter(p => p.visita_id == visitaId);
+
+
+        const allLotes = await getAllDataFromStore('lotes');
+    // Si necesitas filtrar por algun ID relacionado al lote en la visita:
+        this.lote = allLotes.find(l => l.id == this.loteId) || null;
+        console.log("Lote cargado:", this.lote);
+  
+        // Cargar Suelo (Objeto único)
+        const allSuelos = await getAllDataFromStore('suelo');
+        const sueloEncontrado = allSuelos.find(s => s.visita_id == visitaId);
+        
+       console.log("DEBUG: Iniciando carga de labores con ID:", vId);
+
+    const allSanidades = await getAllDataFromStore('sanidad');
+    const sanidadEncontrada = allSanidades.find(s => String(s.visita_id) === vId);
+    
+    // AQUÍ LA CLAVE: Si tiene formData, lo extraemos para que sea más fácil de usar
+    if (sanidadEncontrada && sanidadEncontrada.formData) {
+        this.sanidad = sanidadEncontrada.formData;
+        // Si necesitas el objeto completo original, usa otra variable: this.sanidadCompleta = sanidadEncontrada;
+    } else {
+        this.sanidad = sanidadEncontrada || null;
+    }
+
+    const allLabores = await getAllDataFromStore('labores_cultivo');
+    console.log("DEBUG: TOTAL DE LABORES EN LA BASE DE DATOS:", allLabores);
+
+    // ASIGNACIÓN DIRECTA (Solo para probar)
+    this.laboresGuardadas = allLabores.map(labor => ({
+        id: labor.id,
+        data: labor.formData || labor
+    }));
+    console.log("DEBUG: Labores asignadas a la vista:", this.laboresGuardadas);
+
+
+
+
+        this.suelo = sueloEncontrado || null;
+
+        
+      } catch (error) {
+        console.error('Error cargando datos:', error);
+      }
+    },
     getOrdenPlantisBadgeClass(estado) {
       return estado === 'produccion' ? 'bg-success' : 'bg-info';
     },
@@ -756,24 +854,21 @@ export default {
       return 'N/A';
     },
     
-    // ⭐⭐ CALCULAR TOTALES ⭐⭐
+   // ⭐⭐ CALCULAR TOTALES ⭐⭐
     calcularTotalDesarrollo() {
-      if (!this.areas || this.areas.length === 0) return 0;
-      return this.areas.reduce((total, area) => {
+      return this.areasInfo.reduce((total, area) => {
         return total + (parseInt(area.numero_palmas_desarrollo) || 0);
       }, 0);
     },
     
     calcularTotalProduccionPalmas() {
-      if (!this.areas || this.areas.length === 0) return 0;
-      return this.areas.reduce((total, area) => {
+      return this.areasInfo.reduce((total, area) => {
         return total + (parseInt(area.numero_palmas_produccion) || 0);
       }, 0);
     },
     
     calcularTotalOrdenPlantis() {
-      if (!this.areas || this.areas.length === 0) return 0;
-      return this.areas.reduce((total, area) => {
+      return this.areasInfo.reduce((total, area) => {
         if (area.aplica_orden_plantis) {
           return total + (parseInt(area.numero_plantas_orden_plantis) || 0);
         }
@@ -1103,7 +1198,24 @@ export default {
     },
     
     irAFirmas() {
-      this.$router.push(`/firmas?visita_id=${this.visitaId}`);
+      const vId = this.$route.params.visitaId;
+      const lId = this.$route.params.loteId;
+
+      if (!vId || !lId) {
+          alert("Error: Faltan datos de visita o lote.");
+          return;
+      }
+
+      console.log("VISITA:", vId);
+      console.log("LOTE:", lId);
+
+      this.$router.push({
+          name: 'FirmasForm',
+          params: {
+              visitaId: vId,
+              loteId: lId
+          }
+      });
     },
     
     async sincronizar() {
@@ -1119,7 +1231,448 @@ export default {
 </script>
 
 <style scoped>
-  @import '../styles/offline.css';
+@import '../styles/offline.css';
 
+.offline-form-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 25px;
+}
+
+.visita-info-card {
+  margin-bottom: 20px;
+}
+
+.visita-info-card .card-header {
+  font-weight: bold;
+  background:#f8fafc;
+    border-bottom:1px solid #e5e7eb;
+}
+
+.area-form-group {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  margin-bottom: 25px;
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+
+
+.card {
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.list-group-item {
+  padding: 10px 15px;
+  border-left: 0;
+  border-right: 0;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-label {
+  font-weight: 500;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.badge {
+  font-size: 0.875em;
+}
+
+/* ESTILOS MEJORADOS PARA LA TARJETA DE VISITA */
+
+.visita-card-theme {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(139, 195, 74, 0.15);
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fff8 100%);
+}
+
+.visita-header {
+  background:#0f172a;
+  color:white;
+  padding: 20px 25px;
+  border-bottom: 3px solid #ffd54f;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.visita-icon {
+  font-size: 2rem;
+  margin-right: 15px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 12px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.visita-title h4 {
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin-bottom: 5px;
+}
+.lote-resumen-card{
+    border:none;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+}
+
+.lote-resumen-card .card-header{
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    color:white;
+    font-weight:600;
+    font-size:16px;
+    padding:15px 20px;
+}
+
+.lote-resumen-card table{
+    background:white;
+}
+
+.lote-resumen-card th{
+    background:#f8f9fa;
+    color:#495057;
+    font-weight:600;
+    white-space:nowrap;
+}
+
+.lote-resumen-card td{
+    font-weight:500;
+    color:#212529;
+}
+
+.lote-resumen-card .table td,
+.lote-resumen-card .table th{
+    padding:14px;
+}
+
+.visita-subtitle {
+  opacity: 0.9;
+  font-size: 0.85rem;
+}
+
+.visita-status {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-completed {
+  background: rgba(76, 175, 80, 0.9);
+  color: white;
+}
+
+.status-in-progress {
+  background: rgba(255, 193, 7, 0.9);
+  color: #5d4037;
+}
+
+.status-pending {
+  background: rgba(158, 158, 158, 0.9);
+  color: white;
+}
+
+.visita-body {
+  padding: 25px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: rgba(139, 195, 74, 0.05);
+  border-radius: 10px;
+  border-left: 4px solid #4caf50;
+  transition: all 0.3s ease;
+}
+
+.info-item:hover {
+  background: rgba(139, 195, 74, 0.1);
+  transform: translateX(5px);
+}
+
+.info-item.full-width {
+  border-left-color: #ff9800;
+}
+
+.info-icon {
+  font-size: 1.3rem;
+  color: #4caf50;
+  margin-right: 15px;
+  padding: 8px;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 8px;
+  min-width: 45px;
+  text-align: center;
+}
+
+.info-item.full-width .info-icon {
+  color: #ff9800;
+  background: rgba(255, 152, 0, 0.1);
+}
+
+.info-content label {
+  font-weight: 600;
+  color: #2e7d32;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.info-value {
+  font-weight: 500;
+  color: #37474f;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.visita-footer {
+  background: rgba(139, 195, 74, 0.08);
+  border-top: 1px solid rgba(139, 195, 74, 0.2);
+  padding: 15px 25px;
+  font-size: 0.85rem;
+}
+
+.visita-id {
+  background: rgba(76, 175, 80, 0.1);
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+/* ESTILOS MEJORADOS PARA EL BOTÓN */
+.btn-palma {
+  background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 25px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.btn-palma:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+  background: linear-gradient(135deg, #43a047 0%, #1b5e20 100%);
+  color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .visita-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+    
+  }
+  
+  .visita-status {
+    align-self: center;
+  }
+  
+  .info-item {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .info-icon {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+  
+  .visita-footer {
+    text-align: center;
+  }
+  
+  .visita-footer .d-flex {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/* ANIMACIONES */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.visita-info-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* MEJORAS PARA EL TÍTULO PRINCIPAL */
+.offline-title {
+  background: linear-gradient(135deg, #2e7d32, #4caf50);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.offline-title::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 4px;
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  border-radius: 2px;}
+
+  .kpi-card{
+   background:white;
+    border:none;
+    border-radius:16px;
+    padding:24px;
+    box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+.kpi-card:hover{
+    transform:translateY(-3px);
+    transition:.3s;
+}
+
+.kpi-card small{
+  color:#6c757d;
+  font-weight:600;
+}
+
+.kpi-card h3{
+  margin:10px 0;
+  font-size:28px;
+  font-weight:700;
+  color:#2e7d32;
+}
+
+.kpi-card span{
+  color:#999;
+}
+
+.offline-title{
+    text-align:center;
+    color:#145214;
+    font-size:38px;
+    font-weight:800;
+    letter-spacing:1px;
+
+    margin-bottom:30px;
+    padding-bottom:15px;
+
+    position:relative;
+}
+
+.offline-title::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:0;
+
+    width:120px;
+    height:4px;
+
+    background:linear-gradient(
+        90deg,
+        #145214,
+        #2ca52c
+    );
+
+    border-radius:20px;
+}
+
+.offline-title::before{
+    content:'📍';
+    margin-right:12px;
+}
+
+/* ===== REDISEÑO EMPRESARIAL RESPONSIVE ===== */
+.offline-container{
+    width:100%;
+    max-width:500px;
+    margin:20px auto;
+    padding:30px;
+    background:linear-gradient(180deg,#edf8ee 0%,#f8fcf8 100%);
+    border-radius:24px;
+    box-shadow:0 10px 35px rgba(0,0,0,.08);
+    margin-left: -250px;
+}
+
+@media (max-width:768px){
+ .offline-container{
+    width:25%;
+    margin:0;
+    padding:15px;
+    border-radius:0;
+    margin-left:-250px;
+ }
+}
+
+.info-box-general{
+    background:#fff;
+    border-radius:16px;
+    padding:18px;
+    border:1px solid #dbe7db;
+    height:100%;
+    box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+
+.card{
+    border:none !important;
+    border-radius:18px !important;
+    overflow:hidden;
+}
+
+.form-control,.form-select{
+    min-height:48px;
+    border-radius:12px;
+}
+
+.btn{
+    border-radius:12px;
+}
 
 </style>

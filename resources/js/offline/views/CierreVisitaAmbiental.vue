@@ -3,7 +3,7 @@
   <div class="form-card">
     <div class="card-header bg-white">
       <h5 class="mb-0 text-success">
-        <i class="fas fa-leaf me-2"></i>Cierre de Visita Ambiental
+        <i class="fas fa-leaf me-2"></i>Cierre de Visita Ambientale
       </h5>
     </div>
 
@@ -14,7 +14,7 @@
           <!-- Fecha -->
           <div class="col-md-6 mb-3">
             <label class="form-label fw-bold">
-              <i class="fas fa-calendar-alt me-2"></i>Fecha de Cierre *
+              <i class="fas fa-calendar-alt me-2"></i>Fecha de Cierreeee *
             </label>
             <input
               type="date"
@@ -25,19 +25,6 @@
             />
           </div>
 
-          <!-- Estado -->
-          <div class="col-md-6 mb-3">
-            <label class="form-label fw-bold">
-              <i class="fas fa-clipboard-check me-2"></i>Estado de la Visita *
-            </label>
-            <select v-model="formData.estado_visita" class="form-select" required>
-              <option value="">Seleccione...</option>
-              <option value="completado">Completado</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="cancelado">Cancelado</option>
-              <option value="en_proceso">En proceso</option>
-            </select>
-          </div>
         </div>
 
         <!-- Observaciones -->
@@ -126,6 +113,20 @@
             </div>
           </div>
         </div>
+        
+          <!-- Estado -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">
+              <i class="fas fa-clipboard-check me-2"></i>Estado de la Visita *
+            </label>
+            <select v-model="formData.estado_visita" class="form-select" required>
+              <option value="">Seleccione...</option>
+              <option value="completado">Completado</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="cancelado">Cancelado</option>
+              <option value="en_proceso">En proceso</option>
+            </select>
+          </div>
 
         <!-- IMÁGENES -->
         <div class="imagenes-section mb-4">

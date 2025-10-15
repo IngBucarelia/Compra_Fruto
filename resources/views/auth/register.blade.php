@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mt-5">
+<div class="container mt-5" style="width:80%">
     <div class="card shadow-lg rounded-4">
         <div class="card-header bg-success text-white text-center">
             <h4>Registro de Usuario</h4>

@@ -31,4 +31,9 @@ class Plantacion extends Model
         return $this->hasMany(VisitaSocial::class, 'plantacion_id');
     }
 
+    public function lotes()
+    {
+        return $this->hasMany(Lote::class, 'plantacion_id');
+    }
+
 }

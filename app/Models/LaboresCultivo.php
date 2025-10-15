@@ -10,6 +10,7 @@ class LaboresCultivo extends Model
 
     protected $fillable = [
         'visita_id',
+        'lote_id',
         'tipo_planta',
         'polinizacion',
         'limpieza_calle',
@@ -26,11 +27,22 @@ class LaboresCultivo extends Model
         'calidad_fruta',
         'recoleccion_fruta',
         'drenajes',
-        'observaciones'
+        'observaciones',
+        'indexeddb_id',
     ];
+
+    public function detalles()
+    {
+        return $this->hasMany(LaborDetalle::class, 'labor_cultivo_id');
+    }
 
     public function visita()
     {
         return $this->belongsTo(Visita::class);
+    }
+
+    public function lote()
+    {
+        return $this->belongsTo(Lote::class, 'lote_id');
     }
 }

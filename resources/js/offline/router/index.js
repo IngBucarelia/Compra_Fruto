@@ -33,6 +33,7 @@ import AguaUsoEficiente from '../views/AguaUsoEficiente.vue';
 import CierreVisitaAmbiental from '../views/CierreVisitaAmbiental.vue';
 import RevisionFinalAmbiental from '../views/RevisionFinalAmbiental.vue';
 import RevisionFinalSocial from   '../views/RevisionFinalSocial.vue';
+import LoteForm from '../views/LoteForm.vue';
 
 
 
@@ -111,6 +112,12 @@ const routes = [
     component: RevisionFinalAmbiental
   },
 
+  { 
+      path: '/gestion-lotes', 
+      name: 'GestionLotes', 
+      component: LoteForm,
+      props: route => ({ visita_id: route.query.visita_id }) // <--- ESTO ES LO QUE FALTA
+  },
 
 
  //rutas visitas sociales  
@@ -160,8 +167,8 @@ const routes = [
   },
 
   {
-    path: '/cierre-visita',
-    name: 'CierreVisita',
+    path: '/cierre-visita-social',
+    name: 'CierreVisitaForm',
     component: CierreVisitaForm
   },
   {
@@ -172,14 +179,52 @@ const routes = [
 
   // Rutas Visitas agronómicas
   { path: '/area', name: 'Area', component: AreaForm },
-  { path: '/fertilizacion', name: 'Fertilizacion', component: FertilizacionForm },
-  { path: '/polinizacion', name: 'Polinizacion', component: PolinizacionForm },
-  { path: '/sanidad', name: 'Sanidad', component: SanidadForm },
-  { path: '/suelo', name: 'Suelo', component: SueloForm },
-  { path: '/labores', name: 'LaboresCultivo', component: LaboresCultivoForm },
-  { path: '/evaluacion-cosecha', name: 'EvaluacionCosecha', component: EvaluacionCosechaForm },
-  { path: '/revisionfinal', name: 'RevisionFinal', component: RevisionFinal },
-  { path: '/firmas', name: 'Firmas', component: FirmasForm },  
+  // En tu router.js
+  {
+      path: '/fertilizacion/:visitaId/:loteId',
+      name: 'Fertilizacion',
+      component: FertilizacionForm,
+      props: true
+  },
+  {
+      path: '/offline/polinizacion/:visitaId/:loteId',
+      name: 'Polinizacion',
+      component: PolinizacionForm
+  },
+
+   {
+      path: '/offline/sanidad/:visitaId/:loteId',
+      name: 'Sanidad',
+      component: SanidadForm
+  },
+   {
+      path: '/offline/suelo/:visitaId/:loteId',
+      name: 'Suelo',
+      component: SueloForm
+  },
+  {
+      path: '/offline/labores/:visitaId/:loteId',
+      name: 'LaboresCultivo',
+      component: LaboresCultivoForm
+  },
+
+  {
+      path: '/offline/evaluacioncosecha/:visitaId/:loteId',
+      name: 'EvaluacionCosechaForm',
+      component: EvaluacionCosechaForm
+  },
+
+  {
+      path: '/offline/revisionfinal/:visitaId/:loteId',
+      name: 'RevisionFinal',
+      component: RevisionFinal
+  },
+
+  {
+      path: '/offline/firmas/:visitaId/:loteId',
+      name: 'FirmasForm',
+      component: FirmasForm
+  },
 ];
 
 

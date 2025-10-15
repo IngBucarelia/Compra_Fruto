@@ -10,6 +10,7 @@ class PlantacionEcosistema extends Model
 
     protected $fillable = [
         'visita_ambiental_id',
+        'local_id',
         'planes_manejo_diferenciados',
         'acciones_conservacion_fragmentos',
         'implementa_planes_manejo_diferenciado',

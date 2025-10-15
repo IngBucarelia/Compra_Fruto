@@ -67,15 +67,15 @@
     }
     }
 </style>
-<div class="container" >
-    <h3 class="title">✏️ Editar Labores de Cultivo - {{ $visita->proveedor->proveedor_nombre }}</h3>
+<div class="container" style="width: 70%;" >
+    <h3 class="title">✏️ Editar Labores de Cultivo <br> {{ $visita->proveedor->proveedor_nombre }}</h3>
 
-    <form method="POST" action="{{ route('labores-cultivo.update', $visita->laboresCultivo->id) }}">
-        @csrf
-        @method('PUT')
+    <form method="POST" action="{{ route('labores-cultivo.update', $labor->id) }}">
+    @csrf
+    @method('PUT')
 
         <input type="hidden" name="visita_id" value="{{ $visita->id }}">
-
+    
         <div class="row">
             @php
                 $labores = [
@@ -96,18 +96,30 @@
                     'drenajes' => 'Drenajes',
                 ];
             @endphp
-
+    
             @foreach ($labores as $campo => $label)
                 <div class="col-md-6 mb-3">
                     <label>{{ $label }} (%)</label>
-                    <input type="number" name="{{ $campo }}" class="form-control"
-                        value="{{ old($campo, $visita->laboresCultivo->$campo ?? '') }}" min="0" max="100">
+                    <input
+                        type="number"
+                        name="{{ $campo }}"
+                        class="form-control"
+                        value="{{ old($campo, $labor->$campo) }}"
+                        min="0"
+                        max="100"
+                    >
                 </div>
             @endforeach
         </div>
-
+    
+        <div class="mb-3">
+            <label>Observaciones</label>
+            <textarea name="observaciones" class="form-control">{{ old('observaciones', $labor->observaciones) }}</textarea>
+        </div>
+    
         <button type="submit" class="btn btn-primary">💾 Actualizar</button>
         <button type="button" class="btn btn-secondary" onclick="history.back()">Cancelar</button>
     </form>
+
 </div>
 @endsection

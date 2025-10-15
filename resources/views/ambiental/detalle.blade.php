@@ -461,6 +461,80 @@
                                             <p><strong>Porcentaje Capacitadas:</strong> {{ number_format($visita->residuosManejo->porcentaje_capacitadas, 1) }}%</p>
                                         @endif
                                     @endif
+                                    <hr>
+
+                                    <p><strong>Certificado disposición final RESPEL:</strong>
+                                        <span class="badge bg-{{ $visita->residuosManejo->certificado_final_respel ? 'success' : 'danger' }}">
+                                            {{ $visita->residuosManejo->certificado_final_respel ? '✅ Sí' : '❌ No' }}
+                                        </span>
+                                    </p>
+
+                                    @if($visita->residuosManejo->certificado_final_respel && $visita->residuosManejo->peso_respel)
+                                        <p><strong>Peso del residuo:</strong> {{ $visita->residuosManejo->peso_respel }} kg</p>
+                                    @endif
+
+                                    @if(
+                                        $visita->residuosManejo->certificado_final_respel &&
+                                        $visita->residuosManejo->imagen_certificado_respel
+                                    )
+                                        <p><strong>Peso del residuo:</strong>
+                                            {{ $visita->residuosManejo->peso_respel }} kg
+                                        </p>
+
+                                        <img
+                                            src="{{ Str::startsWith($visita->residuosManejo->imagen_certificado_respel, 'data:image')
+                                                ? $visita->residuosManejo->imagen_certificado_respel
+                                                : 'data:image/jpeg;base64,' . $visita->residuosManejo->imagen_certificado_respel }}"
+                                            class="img-fluid img-preview mt-2"
+                                            alt="Certificado disposición final RESPEL"
+                                        >
+                                    @endif
+
+
+                                    <p><strong>Entrega a transportador autorizado:</strong>
+                                        <span class="badge bg-{{ $visita->residuosManejo->entrega_transportador_aut ? 'success' : 'danger' }}">
+                                            {{ $visita->residuosManejo->entrega_transportador_aut ? '✅ Sí' : '❌ No' }}
+                                        </span>
+                                    </p>
+
+                                    @if(
+                                            $visita->residuosManejo->manifiesto_transporte_respel &&
+                                            $visita->residuosManejo->imagen_manifiesto_respel
+                                        )
+                                            <img
+                                                src="{{ Str::startsWith($visita->residuosManejo->imagen_manifiesto_respel, 'data:image')
+                                                    ? $visita->residuosManejo->imagen_manifiesto_respel
+                                                    : 'data:image/jpeg;base64,' . $visita->residuosManejo->imagen_manifiesto_respel }}"
+                                                class="img-fluid img-preview mt-2"
+                                                alt="Manifiesto transporte RESPEL"
+                                            >
+                                        @endif
+
+
+                                    <p><strong>Disposición con empresa autorizada:</strong>
+                                        <span class="badge bg-{{ $visita->residuosManejo->disposicion_empresa_aut ? 'success' : 'danger' }}">
+                                            {{ $visita->residuosManejo->disposicion_empresa_aut ? '✅ Sí' : '❌ No' }}
+                                        </span>
+                                    </p>
+
+                                    <p><strong>Certificado relleno sanitario:</strong>
+                                        <span class="badge bg-{{ $visita->residuosManejo->certificado_relleno_sanitario ? 'success' : 'danger' }}">
+                                            {{ $visita->residuosManejo->certificado_relleno_sanitario ? '✅ Sí' : '❌ No' }}
+                                        </span>
+                                    </p>
+
+                                    <p><strong>Gestión residuos aprovechables:</strong>
+                                        <span class="badge bg-{{ $visita->residuosManejo->residuos_aprovechables_gestion ? 'success' : 'danger' }}">
+                                            {{ $visita->residuosManejo->residuos_aprovechables_gestion ? '✅ Sí' : '❌ No' }}
+                                        </span>
+                                    </p>
+
+                                    <p><strong>Manifiesto transporte RESPEL:</strong>
+                                        <span class="badge bg-{{ $visita->residuosManejo->manifiesto_transporte_respel ? 'success' : 'danger' }}">
+                                            {{ $visita->residuosManejo->manifiesto_transporte_respel ? '✅ Sí' : '❌ No' }}
+                                        </span>
+                                    </p>
+
                                     <p><strong>Conoce Diferencias Residuos:</strong> 
                                         <span class="badge bg-{{ $visita->residuosManejo->conoce_diferencias ? 'success' : 'danger' }}">
                                             {{ $visita->residuosManejo->conoce_diferencias ? '✅ Sí' : '❌ No' }}
@@ -833,63 +907,73 @@
                                 </li>
                             </ul>
 
-                            {{{-- Firmas --}}
-@if($visita->cierreVisitaAmbiental->firma_responsable)
-    <div class="mt-3">
-        <strong>📄 Firma Responsable Ambiental:</strong><br>
-        <img src="{{ asset($visita->cierreVisitaAmbiental->firma_responsable) }}" alt="Firma Responsable" class="firma-img">
-    </div>
-@endif
-@if($visita->cierreVisitaAmbiental->firma_recibe)
-    <div class="mt-3">
-        <strong>📄 Firma de Proveedor:</strong><br>
-        <img src="{{ asset($visita->cierreVisitaAmbiental->firma_recibe) }}" alt="Firma Recibe" class="firma-img">
-    </div>
-@endif
-@if($visita->cierreVisitaAmbiental->firma_testigo)
-    <div class="mt-3">
-        <strong>📄 Firma del Testigo:</strong><br>
-        <img src="{{ asset($visita->cierreVisitaAmbiental->firma_testigo) }}" alt="Firma Testigo" class="firma-img">
-    </div>
-@endif
+                           {{-- Firmas --}}
+                            @if($visita->cierreVisitaAmbiental?->firma_responsable)
+                                <div class="mt-3">
+                                    <strong>📄 Firma Responsable Ambiental:</strong><br>
+                                    <img
+                                        src="{{ Str::startsWith($visita->cierreVisitaAmbiental->firma_responsable, 'data:image')
+                                            ? $visita->cierreVisitaAmbiental->firma_responsable
+                                            : 'data:image/png;base64,' . $visita->cierreVisitaAmbiental->firma_responsable }}"
+                                        class="firma-img"
+                                        alt="Firma Responsable"
+                                    >
+                                </div>
+                            @endif
 
-{{-- Imágenes --}}
-@php
-    $imagenes = [];
-    if ($visita->cierreVisitaAmbiental && $visita->cierreVisitaAmbiental->imagenes) {
-        // Primero obtenemos el JSON/array
-        $imagenes = is_array($visita->cierreVisitaAmbiental->imagenes) 
-            ? $visita->cierreVisitaAmbiental->imagenes 
-            : json_decode($visita->cierreVisitaAmbiental->imagenes, true) ?? [];
-        
-        // Limpiamos las barras invertidas de cada ruta
-        $imagenes = array_map(function($img) {
-            // Reemplazar \/ por /
-            $cleaned = str_replace('\/', '/', $img);
-            
-            // Asegurarnos de que comience con "storage/"
-            if (strpos($cleaned, 'storage/') !== 0) {
-                $cleaned = 'storage/' . ltrim($cleaned, '/');
-            }
-            
-            return $cleaned;
-        }, $imagenes);
-    }
-@endphp
+                            @if($visita->cierreVisitaAmbiental?->firma_recibe)
+                                <div class="mt-3">
+                                    <strong>📄 Firma de Proveedor:</strong><br>
+                                    <img
+                                        src="{{ Str::startsWith($visita->cierreVisitaAmbiental->firma_recibe, 'data:image')
+                                            ? $visita->cierreVisitaAmbiental->firma_recibe
+                                            : 'data:image/png;base64,' . $visita->cierreVisitaAmbiental->firma_recibe }}"
+                                        class="firma-img"
+                                        alt="Firma Proveedor"
+                                    >
+                                </div>
+                            @endif
 
-@if(count($imagenes) > 0)
-    <div class="mt-4">
-        <strong>🖼️ Evidencias Fotográficas:</strong><br>
-        <div class="row">
-            @foreach($imagenes as $img)
-                <div class="col-md-4 col-6 mb-3">
-                    <img src="{{ asset($img) }}" class="img-fluid rounded shadow img-thumb" 
-                         alt="Evidencia visita ambiental">
-                </div>
-            @endforeach
-        </div>
-    </div>
-@endif
+                            @if($visita->cierreVisitaAmbiental?->firma_testigo)
+                                <div class="mt-3">
+                                    <strong>📄 Firma del Testigo:</strong><br>
+                                    <img
+                                        src="{{ Str::startsWith($visita->cierreVisitaAmbiental->firma_testigo, 'data:image')
+                                            ? $visita->cierreVisitaAmbiental->firma_testigo
+                                            : 'data:image/png;base64,' . $visita->cierreVisitaAmbiental->firma_testigo }}"
+                                        class="firma-img"
+                                        alt="Firma Testigo"
+                                    >
+                                </div>
+                            @endif
+
+                            @php
+                                $imagenes = [];
+
+                                $raw = $visita->cierreVisitaAmbiental->imagenes ?? null;
+
+                                if ($raw) {
+                                    $imagenes = is_array($raw)
+                                        ? $raw
+                                        : json_decode($raw, true) ?? [];
+                                }
+                            @endphp
+
+                            @if(count($imagenes))
+                                <div class="mt-4">
+                                    <strong>🖼️ Imágenes resumen de la visita</strong>
+                                    <div class="row mt-2">
+                                        @foreach($imagenes as $img)
+                                            <div class="col-md-4 col-6 mb-3">
+                                                <img src="{{ $img }}"
+                                                    class="img-fluid rounded shadow"
+                                                    alt="Imagen resumen visita">
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
                     @else
                         <p class="text-muted">No se ha registrado el cierre de visita ambiental.</p>
                     @endif

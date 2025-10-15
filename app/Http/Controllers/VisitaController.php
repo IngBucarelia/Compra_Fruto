@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\VisitaExport;
 use App\Models\Area;
+use App\Models\Lote;
+
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Log; 
 use App\Imports\VisitasImport;
@@ -31,24 +33,39 @@ class VisitaController extends Controller
         ]);
     }
    public function index(Request $request)
-        {
-            $buscar = $request->input('buscar');
+    {
+        $buscar = $request->input('buscar');
 
-            $visitas = \App\Models\Visita::with(['proveedor', 'tecnico'])
-                ->where(function ($query) use ($buscar) {
-                    if ($buscar) {
-                        $query->whereHas('proveedor', fn($q) => $q->where('proveedor_nombre', 'like', "%$buscar%"))
-                            ->orWhereHas('tecnico', fn($q) => $q->where('name', 'like', "%$buscar%"))
-                            ->orWhere('tipo_visita', 'like', "%$buscar%")
-                            ->orWhere('ubicacion', 'like', "%$buscar%");
-                    }
-                })
-                ->whereIn('estado', ['pendiente', 'en_ejecucion', 'finalizada'])
-                ->latest()
-                ->paginate(10);
+        // 1. Creamos la consulta base compartida con las relaciones y estados permitidos
+        $queryBase = \App\Models\Visita::with(['proveedor', 'tecnico'])
+            ->whereIn('estado', ['pendiente', 'en_ejecucion', 'finalizada'])
+            ->where(function ($query) use ($buscar) {
+                if ($buscar) {
+                    $query->whereHas('proveedor', fn($q) => $q->where('proveedor_nombre', 'like', "%$buscar%"))
+                        ->orWhereHas('tecnico', fn($q) => $q->where('name', 'like', "%$buscar%"))
+                        ->orWhere('tipo_visita', 'like', "%$buscar%")
+                        ->orWhere('ubicacion', 'like', "%$buscar%");
+                }
+            });
 
-            return view('visitas.index', compact('visitas', 'buscar'));
-        }
+        // 2. Ejecutamos los conteos globales usando clones de la query base (evita que la paginación rompa el conteo)
+        // Nota: Cambié 'completada' por 'finalizada' para que coincida exactamente con tu base de datos
+        $totalPendientes = (clone $queryBase)->where('estado', 'en_ejecucion')->count();
+        $totalCompletadas = (clone $queryBase)->where('estado', 'finalizada')->count();
+        $totalPlanificadas = (clone $queryBase)->whereNotNull('planificacion_id')->count();
+
+        // 3. Obtenemos los resultados paginados para la tabla principal
+        $visitas = $queryBase->latest()->paginate(10);
+
+        // 4. Enviamos TODO a la vista mediante el compact
+        return view('visitas.index', compact(
+            'visitas', 
+            'buscar', 
+            'totalPendientes', 
+            'totalCompletadas', 
+            'totalPlanificadas'
+        ));
+    }
 
         public function eliminadas(Request $request)
         {
@@ -308,25 +325,28 @@ class VisitaController extends Controller
 
         
 
-   public function detalle($id)
-    {
-        $visita = Visita::with([
-            'areas', 
-            'fertilizaciones.fertilizantes',
-            'polinizaciones',
-            'sanidad',
-            'suelo',
-            'laboresCultivo', 
-            'evaluacionCosechaCampo', 
-            'cierreVisita',
-            'tecnico' 
-        ])->findOrFail($id);
+ public function detalle($id)
+{
+    // Cargamos la visita con absolutamente todas sus relaciones
+    $visita = Visita::with([
+        'proveedor', 
+        'plantacion', 
+        'areas', 
+        'fertilizaciones.fertilizantes',
+        'polinizaciones',
+        'sanidades.enfermedades', 
+        'sanidades.plagas', 
+        'sanidades.trampas',
+        'suelo',
+        'laboresCultivo.detalles', 
+        'evaluacionCosechaCampo', 
+        'cierreVisita',
+        'tecnico' 
+    ])->findOrFail($id);
 
-        // Opcional: Para depurar los datos que recibes
-        // Log::info('Datos de visita para detalle:', $visita->toArray());
-
-        return view('visitas.detalle', compact('visita'));
-    }
+    // Retornamos la vista limpiamente sin exigir un lote_id en la URL
+    return view('visitas.detalle', compact('visita'));
+}
 
 
         

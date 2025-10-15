@@ -195,46 +195,145 @@
 
     <!-- ================= FORMULARIO RESIDUOS ================= -->
     <div class="card-component">
-      <div class="card-header-green">Evaluación Manejo de Residuos</div>
+    <div class="card-header-green">Evaluación de Manejo de Residuos</div>
 
-      <label>¿Personas que manipulan residuos?</label>
-      <input type="number" v-model="form.personas_manipulan" class="form-control" />
+    <!-- PERSONAS MANIPULAN -->
+    <div class="mb-3">
+      <label>¿Cuántas personas manipulan los residuos?</label>
+      <input
+        type="number"
+        min="1"
+        v-model.number="form.personas_manipulan"
+        class="form-control"
+        required
+      />
+    </div>
 
-      <label>¿Capacita al personal?</label>
-      <select v-model="form.capacita_personal" class="form-control">
-        <option value="">Seleccione</option>
+    <!-- CAPACITA PERSONAL -->
+    <div class="mb-3">
+      <label>¿Capacita al personal para el manejo integral de residuos según su naturaleza?</label>
+      <select v-model="form.capacita_personal" class="form-control" required>
+        <option value="">Seleccione…</option>
         <option :value="1">Sí</option>
         <option :value="0">No</option>
       </select>
+    </div>
 
-      <div v-if="form.capacita_personal == 1">
-        <label>Personas capacitadas</label>
-        <input type="number" v-model="form.personas_capacitadas" class="form-control" />
-        <p><strong>% Capacitado:</strong> {{ form.porcentaje_capacitadas }}%</p>
+    <!-- PERSONAS CAPACITADAS -->
+    <div v-if="form.capacita_personal == 1" class="mb-3">
+      <label>¿Cuántas personas capacitadas?</label>
+      <input
+        type="number"
+        min="0"
+        v-model.number="form.personas_capacitadas"
+        class="form-control"
+      />
+
+      <small class="text-muted">
+        Porcentaje de personal capacitado:
+        <strong>{{ form.porcentaje_capacitadas }}%</strong>
+      </small>
+    </div>
+
+    <!-- CERTIFICADO RESPEL -->
+    <div class="mb-3">
+      <label>¿Cuenta con certificados de disposición final RESPEL?</label>
+      <select v-model="form.certificado_final_respel" class="form-control" required>
+        <option value="">Seleccione…</option>
+        <option :value="1">Sí</option>
+        <option :value="0">No</option>
+      </select>
+    </div>
+
+    <div v-if="form.certificado_final_respel == 1">
+      <div class="mb-3">
+        <label>Peso del residuo (kg)</label>
+        <input
+          type="number"
+          step="0.01"
+          v-model.number="form.peso_respel"
+          class="form-control"
+        />
       </div>
 
-      <label>Observaciones</label>
-      <textarea v-model="form.observaciones" class="form-control"></textarea>
-
-      <div class="acciones">
-        <button class="btn btn-secondary" @click="volver">Volver</button>
-        <button class="btn btn-success" @click="guardar">Guardar Offline</button>
+      <div class="mb-3">
+        <label>Imagen del certificado RESPEL</label>
+        <input
+          type="file"
+          accept="image/*"
+          class="form-control"
+          @change="onImage($event, 'imagen_certificado_respel')"
+        />
+        <img
+          v-if="form.imagen_certificado_respel"
+          :src="form.imagen_certificado_respel"
+          class="img-preview"
+        />
       </div>
     </div>
+
+    <!-- MANIFIESTO -->
+    <div class="mb-3">
+      <label>¿Cuenta con el manifiesto de transporte de RESPEL?</label>
+      <select v-model="form.manifiesto_transporte_respel" class="form-control" required>
+        <option value="">Seleccione…</option>
+        <option :value="1">Sí</option>
+        <option :value="0">No</option>
+      </select>
+    </div>
+
+    <div v-if="form.manifiesto_transporte_respel == 1" class="mb-3">
+      <label>Imagen del manifiesto de transporte</label>
+      <input
+        type="file"
+        accept="image/*"
+        class="form-control"
+        @change="onImage($event, 'imagen_manifiesto_respel')"
+      />
+
+      <img
+          v-if="form.imagen_manifiesto_respel"
+          :src="form.imagen_manifiesto_respel"
+          class="img-preview"
+        />
+
+    </div>
+
+    <!-- RESTO DE PREGUNTAS -->
+    <div v-for="(label, key) in restoPreguntas" :key="key" class="mb-3">
+      <label>{{ label }}</label>
+      <select v-model="form[key]" class="form-control" required>
+        <option value="">Seleccione…</option>
+        <option :value="1">Sí</option>
+        <option :value="0">No</option>
+      </select>
+    </div>
+
+    <!-- OBSERVACIONES -->
+    <div class="mb-3">
+      <label>Observaciones</label>
+      <textarea v-model="form.observaciones" class="form-control"></textarea>
+    </div>
+
+    <div class="acciones">
+      <button class="btn btn-secondary" @click="volver">Volver</button>
+      <button class="btn btn-success" @click="guardar">Guardar Offline</button>
+    </div>
+  </div>
+
 
   </div>
 </template>
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getFormDataByVisita, saveFormData } from '../store/indexeddb'
+import { saveFormData, getFormDataByVisita } from '../store/indexeddb'
 
 const route = useRoute()
 const router = useRouter()
 const visitaId = Number(route.query.visita_id)
 
-const componenteSeleccionado = ref('residuos-manejo')
-
+const componenteSeleccionado = ref('sustancias-manejo')
 const aguaCaptacion = ref(null)
 const aguaUso = ref(null)
 const suelo = ref(null)
@@ -242,15 +341,65 @@ const energia = ref(null)
 const gobernanza = ref(null)
 const emisiones = ref(null)
 
+
+const restoPreguntas = {
+  conoce_diferencias: '¿Conoce la diferencia entre un residuo peligroso/no peligroso?',
+  puntos_ecologicos: '¿Cuenta con puntos ecológicos para almacenamiento según su naturaleza?',
+  entrega_transportador_aut: '¿Entrega residuos peligrosos a transportador autorizado?',
+  disposicion_empresa_aut: '¿Gestiona disposición final con empresa autorizada?',
+  acciones_minimizar_impacto: '¿Implementa acciones para minimizar impactos?',
+  certificado_relleno_sanitario: '¿Cuenta con certificado de disposición final en relleno sanitario?',
+  residuos_aprovechables_gestion: '¿Gestiona adecuadamente residuos aprovechables?',
+  pesa_y_registra: '¿Pesa y registra las cantidades de residuos generados?'
+}
+
 const form = ref({
   visita_id: visitaId,
-  personas_manipulan: '',
-  capacita_personal: '',
-  personas_capacitadas: '',
-  porcentaje_capacitadas: '',
-  observaciones: ''
+
+  personas_manipulan: null,
+  capacita_personal: null,
+  personas_capacitadas: null,
+  porcentaje_capacitadas: null,
+
+  certificado_final_respel: null,
+  peso_respel: null,
+  imagen_certificado_respel: null,
+
+  manifiesto_transporte_respel: null,
+  imagen_manifiesto_respel: null,
+
+  ...Object.fromEntries(Object.keys(restoPreguntas).map(k => [k, ''])),
+
+  observaciones: null
 })
 
+/* CALCULO PORCENTAJE */
+watch(
+  () => [form.value.personas_manipulan, form.value.personas_capacitadas],
+  () => {
+    if (form.value.personas_manipulan > 0 && form.value.personas_capacitadas >= 0) {
+      form.value.porcentaje_capacitadas = (
+        (form.value.personas_capacitadas / form.value.personas_manipulan) * 100
+      ).toFixed(2)
+    }
+  }
+)
+
+/* IMÁGENES */
+function onImage(e, campo) {
+  const file = e.target.files[0]
+  if (!file) return
+
+  const reader = new FileReader()
+  reader.onload = () => {
+    form.value[campo] = reader.result   // ✅ Base64
+  }
+  reader.readAsDataURL(file)
+}
+
+
+
+/* CARGA OFFLINE */
 onMounted(async () => {
   aguaCaptacion.value = await getFormDataByVisita('agua_captacion_legal', visitaId)
   aguaUso.value = await getFormDataByVisita('agua_uso_eficiente', visitaId)
@@ -258,20 +407,9 @@ onMounted(async () => {
   energia.value = await getFormDataByVisita('energia_uso_eficiente', visitaId)
   gobernanza.value = await getFormDataByVisita('gobernanza_hidrica', visitaId)
   emisiones.value = await getFormDataByVisita('emisiones_gei', visitaId)
-
   const saved = await getFormDataByVisita('residuos_manejo', visitaId)
   if (saved) Object.assign(form.value, saved)
 })
-
-watch(
-  () => [form.value.personas_manipulan, form.value.personas_capacitadas],
-  () => {
-    if (form.value.personas_manipulan > 0 && form.value.personas_capacitadas >= 0) {
-      form.value.porcentaje_capacitadas =
-        ((form.value.personas_capacitadas / form.value.personas_manipulan) * 100).toFixed(2)
-    }
-  }
-)
 
 async function guardar() {
   await saveFormData('residuos_manejo', form.value)
@@ -280,21 +418,22 @@ async function guardar() {
       path: '/sustancias-manejo',
       query: { visita_id: visitaId }
     })
+}
 
+function volver() {
+  router.back()
 }
 
 function irAComponente() {
   router.push({ path: `/${componenteSeleccionado.value}`, query: { visita_id: visitaId } })
 }
 
-function volver() {
-  router.push({ path: '/emisiones-gei', query: { visita_id: visitaId } })
-}
-
 function siNo(v) {
-  return v == 1 ? 'Sí' : 'No'
+  if (v === null || v === undefined) return '—'
+  return v === 1 || v === '1' || v === true ? 'Sí' : 'No'
 }
 </script>
+
 <style scoped>
 .container {
   background: rgba(129,165,114,.93);

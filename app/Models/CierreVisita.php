@@ -11,6 +11,7 @@ class CierreVisita extends Model
 
     protected $fillable = [
         'visita_id',
+        'lote_id',
         'fecha_cierre',
         'estado_visita',
         'observaciones_finales', 

@@ -222,13 +222,14 @@ async function guardar() {
   usoEficiente.value = { ...form.value }
   editando.value = false
 
-  // 👉 REDIRECCIÓN
-  router.push('/SueloConservacion')
+  // 👉 REDIRECCIÓN CORRECTA
+  router.push({
+    path: '/SueloConservacion',
+    query: { visita_id: visitaId.value }
+  })
 }
 
 
-
-saveFormData
 
 function irAComponente() {
   router.push({

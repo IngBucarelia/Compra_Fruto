@@ -129,7 +129,7 @@
     }
 </style>
 
-<div class="container container-dashboard" style="background-color: #5282289d">
+<div class="container container-dashboard" style="background-color: #5282289d;width: 100%; margin-left: 1px;">
     <!-- Título -->
     <div class="row mb-3">
         <div class="col-md-9">
@@ -139,7 +139,7 @@
         
         <div class="col-md-12 d-flex justify-content-between align-items-center mb-3">
             <div>
-                <a href="{{ route('visitas.index') }}" class="button-33 me-2">📋 Lista de Visitas</a>
+                <a style="margin-bottom:25px !important " href="{{ route('visitas.index') }}" class="button-33 me-2">📋 Lista de Visitas</a><br>
                 <a href="{{ route('planificaciones.calendario') }}" class="button-33">🗓️ Ver Calendario</a>
             </div>
             

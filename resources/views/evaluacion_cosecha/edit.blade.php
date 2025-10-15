@@ -69,7 +69,7 @@
     }
 </style>
 <div class="container" >
-    <h3 class="title">✏️ Editar Evaluación de Cosecha - {{ $evaluacion->visita->proveedor->proveedor_nombre }}</h3>
+    <h3 class="title">✏️ Editar Evaluación de Cosecha - {{ $visita->proveedor->proveedor_nombre }}</h3>
 
     <form method="POST" action="{{ route('evaluacion.update', $evaluacion->id) }}">
         @csrf

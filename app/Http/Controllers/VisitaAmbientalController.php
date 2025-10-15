@@ -281,7 +281,7 @@ public function detalle($id)
         'plantacionHmp',
         'plantacionAvc',
         'plantacionEcosistema',
-        'pnoReemplazoNodeforestacion' // si ya lo agregaste
+        'pnoReemplazoNodeforestacion' 
     ])->findOrFail($id);
 
     return view('ambiental.detalle', compact('visita'));

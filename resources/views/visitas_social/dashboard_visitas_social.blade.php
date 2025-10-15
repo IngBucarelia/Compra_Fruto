@@ -67,7 +67,7 @@
 }
 </style>
 
-<div class="container container-dashboard">
+<div class="container container-dashboard"  style="width: 85% !important">
     <div class="row mb-3">
         <div class="col-md-9">
             <h3 class="text-white">👥 Panel Social Integral</h3>

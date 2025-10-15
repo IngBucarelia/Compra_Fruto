@@ -35,7 +35,7 @@
         }
     }
 </style>
-<div class="container" >
+<div class="container" style="width: 80%;" >
     <h2 class="mb-3">Plantaciones de: {{ $proveedor->proveedor_nombre }}</h2>
  @if(Auth::check() && in_array(Auth::user()->rol, [1,4]))
     <a href="{{ route('plantaciones.create') }}" class="btn btn-success mb-3">Agregar nueva plantación</a>@endif

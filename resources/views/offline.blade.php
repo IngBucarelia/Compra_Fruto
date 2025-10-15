@@ -52,7 +52,9 @@
 
   <!-- Contenido Vue -->
   <main>
-    <div id="offline-app" data-visita-id="{{ request()->query('visita_id') }}"></div>
+    <div id="offline-app" data-visita-id="{{ request()->query('visita_id') }}">
+        <router-view></router-view>
+    </div>
   </main>
 
   <!-- JS App Offline -->

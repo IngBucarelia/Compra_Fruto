@@ -2,233 +2,329 @@
 
 @section('content')
 <style>
-   
+    /* VARIABLES DE COLOR INSTITUCIONAL */
+    :root {
+        --primary-green: #5e8050;
+        --dark-green: #073c1a;
+        --bg-soft: #f4f7f6;
+        --text-main: #2c3e50;
+        --text-muted: #7f8c8d;
+    }
+
+    body {
+        background-color: var(--bg-soft);
+    }
+
     .dashboard-container {
-        width: 90%;
-        background-color: #909176be; /* Color de fondo del contenedor principal */
-        border-radius: 20px;
-        padding: 20px; /* Añadido padding para espacio interno */
-        margin-top: -30px; /* Espacio superior */
-        margin-bottom: 20px; /* Espacio inferior */
+        width: 100%;
+        max-width: 1100px;
+        margin: 20px auto;
+        padding: 0 15px;
     }
 
-    .dashboard-content {
-        width: 100%; /* Ocupa todo el ancho disponible dentro del container */
+    /* HEADER PROFESIONAL */
+    .dashboard-header {
+        margin-bottom: 40px;
+        text-align: left; /* Alineación más ejecutiva */
+        border-bottom: 2px solid #e1e8e1;
+        padding-bottom: 20px;
     }
 
+    .dashboard-header h1 {
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        color: var(--text-main);
+        margin: 0;
+    }
+
+    .dashboard-header p {
+        color: var(--text-muted);
+        font-size: 16px;
+        margin-top: 5px;
+    }
+
+    /* GRID DE TARJETAS */
     .dashboard-card {
-        background: rgba(129, 165, 114, 0.614);
-        border: none;
-        border-radius: 10px;
-        transition: 0.3s;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        text-align: center;
-        margin-bottom: 20px; /* Espacio entre cards */
-        height: 100%; /* Asegura que las tarjetas tengan la misma altura en una fila */
-        display: flex; /* Para centrar contenido verticalmente si es necesario */
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
         flex-direction: column;
-        justify-content: center;
-        align-items: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     }
 
     .dashboard-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        border-color: var(--primary-green);
     }
 
-    .dashboard-icon {
-        font-size: 3em;
-        margin-bottom: 10px;
+    /* IMAGENES DE LAS CARDS */
+    .card-image-wrapper {
+        width: 100%;
+        height: 180px;
+        overflow: hidden;
+        background: #f0f0f0;
+    }
+
+    .card-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .dashboard-card:hover .card-image-wrapper img {
+        transform: scale(1.08);
+    }
+
+    /* CONTENIDO DE LA TARJETA */
+    .card-info {
+        padding: 20px;
+        text-align: center;
+        flex-grow: 1;
     }
 
     .dashboard-title {
-        font-size: 1.2em;
-        font-weight: bold;
-        color: #333;
-        margin-top: 10px; /* Espacio entre imagen y título */
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 15px;
+        text-shadow: none; /* Eliminamos el sombreado antiguo */
+    }
+
+    /* BOTÓN INSTITUCIONAL */
+    .button-33 {
+        background-color: var(--primary-green);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.3s ease;
+        border: none;
+        width: 100%;
+    }
+
+    .button-33:hover {
+        background-color: var(--dark-green);
+        color: #ffffff;
+        transform: none; /* Eliminamos la rotación */
     }
 
     .dashboard-link {
-        text-decoration: none;
-        color: inherit;
-        display: block; /* Para que el enlace ocupe todo el espacio de la columna */
-        height: 100%; /* Asegura que el enlace ocupe toda la altura de la tarjeta */
+        text-decoration: none !important;
     }
 
-    .dashboard-header {
-        font-size: 1.8em;
-        font-weight: bold;
-        margin-bottom: 30px;
-        text-align: center;
-        color: #2c3e50;
-        width: 100%;
-    }
-
-    .dashboard-card img.logo {
-        max-width: 200px; /* Tamaño fijo para los logos */
-        height: 200px;
-        object-fit: cover; /* Asegura que la imagen se vea bien */
-    }
-    .button-33 {
-  background-color: #073c1a;
-  border-radius: 100px;
-  box-shadow: rgba(44, 187, 99, .2) 0 -25px 18px -14px inset,rgba(44, 187, 99, .15) 0 1px 2px,rgba(44, 187, 99, .15) 0 2px 4px,rgba(44, 187, 99, .15) 0 4px 8px,rgba(44, 187, 99, .15) 0 8px 16px,rgba(44, 187, 99, .15) 0 16px 32px;
-  color: rgb(241, 243, 241);
-  cursor: pointer;
-  display: inline-block;
-  font-family: CerebriSans-Regular,-apple-system,system-ui,Roboto,sans-serif;
-  padding: 7px 20px;
-  text-align: center;
-  text-decoration: none;
-  transition: all 250ms;
-  border: 0;
-  font-size: 16px;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-}
-
-.button-33:hover {
-  box-shadow: rgba(44,187,99,.35) 0 -25px 18px -14px inset,rgba(44,187,99,.25) 0 1px 2px,rgba(44,187,99,.25) 0 2px 4px,rgba(44,187,99,.25) 0 4px 8px,rgba(44,187,99,.25) 0 8px 16px,rgba(44,187,99,.25) 0 16px 32px;
-  transform: scale(1.05) rotate(-1deg);
-}
-.dashboard-header{
-    text-align: center; 
-font-family: Arial Black; 
-font-weight: bold; 
-font-size: 30px; 
-color: #fdffe5; 
-text-shadow: -1px 0 #000, 0 1px #000, 1px 0 #000, 0 -1px #000;
-}
-.dashboard-title{
-    text-align: center; 
-font-family: Arial Black; 
-font-weight: bold; 
-font-size: 20px; 
-color: #fdffe5; 
-text-shadow: -1px 0 #000, 0 1px #000, 1px 0 #000, 0 -1px #000;
-}
-
-    /* Media query para pantallas pequeñas (móviles) */
-   @media (max-width: 968px) {
-
-         .container.offline-form-container {
-        background-color: rgba(129, 165, 114, 0.929); /* Color de fondo específico para este formulario */
-    }
-        .button-group-top {
-            flex-direction: row;
-            justify-content: flex-start;
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+        .dashboard-header {
+            text-align: center;
         }
-
-         .container.offline-form-container {
-        padding: 15px;
-            margin-top: 15px;
-            border-radius: 0;
-            box-shadow: none;
-            width: 123%;
-            max-width: none;
-            margin-left: -60px !important;
-    }
-
-    .title{
-    text-align: center;
-    font-family: Arial Black;
-    font-weight: bold;
-    font-size: 30px;
-    color: #fdffe5;
-    text-shadow: -1px 0 #000, 0 1px #000, 1px 0 #000, 0 -1px #000;
-    margin-bottom: 25px;
-}
-
- .container {
-        margin-left: -70px;
-        width: 125%;
-    
-
-    }
-
-        .dashboard-content {
-            max-width: 100%;
+        .dashboard-container {
+            margin-top: 10px;
+            width: 400px !important;
+            margin-left: -30px;
         }
-        .dashboard-card {
-            margin-bottom: 15px;
-        }
-
-        .card{
-        width: 100%;
-    }
     }
 </style>
 
-<div class="container dashboard-container">
-    <div class="dashboard-content">
-        <div class="dashboard-header">
-            👋 Bienvenido 👋 <br> {{ auth()->user()->name }}
+<div class="dashboard-container" style="width:90%; margin-left: 1px">
+ <div class="dashboard-header" 
+     style="background: linear-gradient(135deg, #ffffff 0%, #f0f7f0 100%);
+            padding: 20px 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border-left: 5px solid #2e7d32;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;">
+    
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+        <div>
+            <h1 style="color: #1a4a2a; 
+                       font-weight: 700; 
+                       font-size: 24px; 
+                       margin: 0 0 4px 0;
+                       letter-spacing: -0.5px;
+                       display: flex;
+                       align-items: center;
+                       gap: 12px;">
+                <span style="background: linear-gradient(135deg, #2e7d32, #1b5e20);
+                             width: 36px;
+                             height: 36px;
+                             border-radius: 10px;
+                             display: inline-flex;
+                             align-items: center;
+                             justify-content: center;">
+                    <i class="fas fa-th-large" style="color: #a5d6a7; font-size: 16px;"></i>
+                </span>
+                Panel Principal de Gestión
+            </h1>
+            <p style="color: #4a6a4a; 
+                      font-size: 14px; 
+                      margin: 0 0 0 48px;
+                      font-weight: 400;">
+                <i class="fas fa-circle" style="color: #4caf50; font-size: 8px; margin-right: 8px; vertical-align: middle;"></i>
+                Bienvenido, <strong style="color: #1a4a2a; font-weight: 600;">{{ auth()->user()->name }}</strong>. 
+                Seleccione un módulo para comenzar.
+            </p>
         </div>
-
-        {{-- ✅ CAMBIO CLAVE: Usamos un row de Bootstrap para la cuadrícula --}}
-        <div class="row">
-            {{-- Cada elemento se envuelve en una columna --}}
-            {{-- col-12: Ocupa todo el ancho en pantallas extra-pequeñas y pequeñas (móvil) --}}
-            {{-- col-md-6: Ocupa la mitad del ancho en pantallas medianas y grandes (2 columnas) --}}
-
-            <div class="col-12 col-md-6 mb-4">
-                <a href="{{ route('visitasHome') }}" class="dashboard-link">
-                    <div class="dashboard-card p-4">
-                        <div class="dashboard-title">Componente Agronómico</div><br>
-                        <img class="logo" src="{{ asset('images/agronomico.webp') }}" style="border-radius: 30px" alt="Listado de Visitas"><br>
-                        <!-- HTML !-->
-                    <button class="button-33" role="button">Ir a Componente Agronómico</button>
-                    </div>
-                    
-                </a>
+        
+        <!-- Indicador de estado / fecha -->
+        <div style="display: flex; align-items: center; gap: 15px; margin-top: 10px; margin-bottom: 10px;">
+            <div style="background: #e8f5e9; 
+                        padding: 6px 14px; 
+                        border-radius: 20px; 
+                        display: flex; 
+                        align-items: center; 
+                        gap: 8px;
+                        border: 1px solid rgba(46, 125, 50, 0.15);">
+                <span style="display: inline-block; width: 8px; height: 8px; background: #4caf50; border-radius: 50%; animation: pulse-dot 2s infinite;"></span>
+                <span style="color: #2e7d32; font-size: 12px; font-weight: 500;">Sistema Activo</span>
             </div>
-
-            <div class="col-12 col-md-6 mb-4">
-                <a href="{{ route('visitas_social.homeSocial') }}" class="dashboard-link">
-                    <div class="dashboard-card p-4">
-                        <div class="dashboard-title">Componente Social</div><br>
-                        <img class="logo" src="{{ asset('images/social.webp') }}" style="border-radius: 30px" alt="Listado de Proveedores">
-                        <br><button class="button-33" role="button">Ir a Componente Social</button>
-                    </div>
-                </a>
+            <div style="color: #81a681; font-size: 12px; font-weight: 400;">
+                <i class="far fa-calendar-alt me-1"></i>
+                {{ now()->format('d/m/Y') }}
             </div>
-
-            <div class="col-12 col-md-6 mb-4">
-                <a href="{{ route('visitasHomeAmbiental') }}" class="dashboard-link"> 
-                     <div class="dashboard-card p-4">
-                        <div class="dashboard-title">Componente Ambiental</div><br>
-                        <img class="logo" src="{{ asset('images/ambiental_home.png') }}" style="border-radius: 30px" alt="Listado de Plantaciones">
-                        <br><button class="button-33" role="button">Ir a Componente Ambiental</button>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-6 mb-4"> 
-                <a href="{{ route('envios.index') }}" class="dashboard-link">
-                    <div class="dashboard-card p-4">
-                        <div class="dashboard-title">Zona de Envios</div><br>
-                        <img class="logo" src="{{ asset('images/envios_home.png') }}" style="border-radius: 30px" alt="Listado de Visitas"><br>
-                        <!-- HTML !-->
-                    <button class="button-33" role="button">Ir a Envios</button>
-                    </div>
-                    
-                </a>
-            </div>
-            
-            
-            <div class="col-12 mt-4 d-md-none">
-                <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="dashboard-link">
-                    <div class="dashboard-card p-4 text-center">
-                        <div class="dashboard-title">🚪 Cerrar Sesión</div>
-                        <p class="mt-2 mb-0">Cerrar la sesión actual</p>
-                    </div>
-                </a>
-            </div>
-            
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                @csrf
-            </form>
         </div>
     </div>
+</div>
+
+<style>
+    @keyframes pulse-dot {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    
+    .dashboard-header:hover {
+        box-shadow: 0 6px 30px rgba(0,0,0,0.1);
+        transform: translateY(-2px);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard-header {
+            padding: 15px 18px;
+            border-left-width: 4px;
+        }
+        
+        .dashboard-header h1 {
+            font-size: 18px;
+        }
+        
+        .dashboard-header h1 span {
+            width: 30px;
+            height: 30px;
+        }
+        
+        .dashboard-header h1 span i {
+            font-size: 13px;
+        }
+        
+        .dashboard-header p {
+            font-size: 13px;
+            margin-left: 0;
+        }
+        
+        .dashboard-header .d-flex.flex-column.flex-md-row {
+            gap: 10px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .dashboard-header h1 {
+            font-size: 16px;
+        }
+        
+        .dashboard-header p {
+            font-size: 12px;
+        }
+        
+        .dashboard-header .d-flex.align-items-center {
+            flex-wrap: wrap;
+            gap: 8px !important;
+        }
+    }
+</style>
+
+    <div class="row">
+        <div class="col-12 col-md-6 col-lg-3 mb-4">
+            <a href="{{ route('visitasHome') }}" class="dashboard-link">
+                <div class="dashboard-card">
+                    <div class="card-image-wrapper">
+                        <img src="{{ asset('images/agronomico.webp') }}" alt="Agronómico">
+                    </div>
+                    <div class="card-info">
+                        <div class="dashboard-title">Agronómico</div>
+                        <button class="button-33">Ingresar Módulo</button>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3 mb-4">
+            <a href="{{ route('visitas_social.homeSocial') }}" class="dashboard-link">
+                <div class="dashboard-card">
+                    <div class="card-image-wrapper">
+                        <img src="{{ asset('images/social.webp') }}" alt="Social">
+                    </div>
+                    <div class="card-info">
+                        <div class="dashboard-title">Social</div>
+                        <button class="button-33">Ingresar Módulo</button>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3 mb-4">
+            <a href="{{ route('visitasHomeAmbiental') }}" class="dashboard-link">
+                <div class="dashboard-card">
+                    <div class="card-image-wrapper">
+                        <img src="{{ asset('images/ambiental_home.png') }}" alt="Ambiental">
+                    </div>
+                    <div class="card-info">
+                        <div class="dashboard-title"> Ambiental</div>
+                        <button class="button-33">Ingresar Módulo</button>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3 mb-4">
+            <a href="{{ route('envios.index') }}" class="dashboard-link">
+                <div class="dashboard-card">
+                    <div class="card-image-wrapper">
+                        <img src="{{ asset('images/envios_home.png') }}" alt="Envíos">
+                    </div>
+                    <div class="card-info">
+                        <div class="dashboard-title">Gestión de Envíos</div>
+                        <button class="button-33">Ingresar Módulo</button>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <button>
+            <a href="{{ route('logout') }}" 
+           onclick="event.preventDefault(); document.getElementById('logout-form').submit();" 
+           class="text-muted small text-decoration-none">
+            <i class="fas fa-sign-out-alt"></i> Finalizar Sesión de Usuario
+        </a>
+        </button>
+    </div>
+
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
 </div>
 @endsection

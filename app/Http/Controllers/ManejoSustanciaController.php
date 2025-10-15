@@ -16,7 +16,7 @@ class ManejoSustanciaController extends Controller
     {
         $data = $request->validate([
             'visita_ambiental_id' => 'required|integer',
-            'cuenta_con_poes' => 'nullable|boolean',
+            'cuenta_poes' => 'nullable|boolean',
             'personal_capacitado_certificado' => 'nullable|boolean',
             'almacenamiento_adecuado' => 'nullable|boolean',
             'observaciones' => 'nullable|string'

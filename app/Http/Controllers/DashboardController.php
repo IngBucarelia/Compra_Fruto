@@ -139,13 +139,7 @@ class DashboardController extends Controller
                 optional($r->plantacion)->nombre ?? 'Sin plantación' => $r->total
             ]),
 
-        'produccionPorPlantacion' => Area::whereHas('visita')
-            ->selectRaw('visita_id, AVG(produccion_toneladas_por_mes) prom')
-            ->groupBy('visita_id')
-            ->get()
-            ->groupBy(fn($a)=> optional($a->visita->plantacion)->nombre ?? 'Sin plantación')
-            ->map(fn($g)=> round($g->avg('prom'),2)),
-
+        
         // 🔹 NUEVO: Información de nombres
         'nombres' => [
             'proveedores' => $proveedoresUnicos,

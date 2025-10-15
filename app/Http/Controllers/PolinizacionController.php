@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Polinizacion;
 use App\Models\Visita;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class PolinizacionController extends Controller
 {
@@ -23,8 +24,10 @@ class PolinizacionController extends Controller
     public function create(Request $request)
     {
         $visita_id = $request->query('visita_id');
+         $lote_id = $request->query('lote_id'); 
+         $lote = \App\Models\Lote::findOrFail($lote_id);
         $visita = \App\Models\Visita::with(['proveedor', 'area', 'fertilizaciones.fertilizantes'])->findOrFail($visita_id);
-        return view('polinizaciones.create', compact('visita'));
+        return view('polinizaciones.create', compact('visita','lote'));
     }
 
 
@@ -33,6 +36,7 @@ class PolinizacionController extends Controller
     {
         $data = $request->validate([
             'visita_id' => 'required|exists:visitas,id',
+            'lote_id' => 'required|exists:lotes,id',
             'fecha' => 'required|date',
             'n_pases' => 'required|integer',
             'ciclos_ronda' => 'required|integer',
@@ -45,7 +49,8 @@ class PolinizacionController extends Controller
         Polinizacion::create($data);
 
         // Redirigir a Sanidad
-        return redirect()->route('sanidades.create', ['visita_id' => $data['visita_id']])
+        return redirect()->route('sanidades.create', ['visita_id' => $data['visita_id'],
+            'lote_id'   => $data['lote_id']])
             ->with('success', '✅ Polinización registrada. Continúa con el registro de sanidad.');
     }
 
@@ -101,51 +106,92 @@ class PolinizacionController extends Controller
          
 
 
-      public function syncOffline(Request $request)
-        {
-            $data = $request->json()->all();
-            Log::info('Datos recibidos para sincronizar Polinización:', $data);
+    public function syncOffline(Request $request)
+    {
+        $data = $request->json()->all();
+        Log::info('📥 Datos recibidos para sincronizar Polinización:', $data);
 
-            try {
-                $request->validate([
-                    'visita_id' => 'required|integer',
-                    'fecha' => 'required|date',
-                    'n_pases' => 'required|integer',
-                    'ciclos_ronda' => 'required|integer',
-                    'ana' => 'required|numeric',
-                    'tipo_ana' => 'required|string',
-                    'nombre_ana' => 'required|string', // ⬅️ AGREGAR ESTA LÍNEA
-                    'talco' => 'required|numeric',
-                ]);
+        try {
+            // ✅ Validación completa
+            $validator = Validator::make($data, [
+                'visita_id' => 'required|integer|exists:visitas,id',
+                'lote_id' => 'nullable|integer|exists:lotes,id',
+                'fecha' => 'required|date',
+                'n_pases' => 'required|integer|min:0',
+                'ciclos_ronda' => 'required|integer|min:0',
+                'ana' => 'required|numeric|min:0',
+                'tipo_ana' => 'nullable|string',
+                'nombre_ana' => 'nullable|string', // ✅ Nullable para evitar error
+                'talco' => 'required|numeric|min:0'
+            ]);
 
-                // Asegurarse de que nombre_ana esté presente
-                if (!isset($data['nombre_ana']) || empty($data['nombre_ana'])) {
-                    $data['nombre_ana'] = 'Sin especificar'; // Valor por defecto
-                }
-
-                Polinizacion::updateOrCreate(
-                    ['visita_id' => $data['visita_id']],
-                    [
-                        'fecha' => $data['fecha'],
-                        'n_pases' => $data['n_pases'],
-                        'ciclos_ronda' => $data['ciclos_ronda'],
-                        'ana' => $data['ana'],
-                        'tipo_ana' => $data['tipo_ana'],
-                        'nombre_ana' => $data['nombre_ana'], // ⬅️ INCLUIR EXPLÍCITAMENTE
-                        'talco' => $data['talco'],
-                    ]
-                );
-
-                Log::info('Registro de Polinización sincronizado con éxito.', ['visita_id' => $data['visita_id']]);
-                return response()->json(['message' => 'Polinización sincronizada con éxito.']);
-
-            } catch (\Illuminate\Validation\ValidationException $e) {
-                Log::error("Error de validación al sincronizar Polinización: " . $e->getMessage(), ['errors' => $e->errors(), 'data' => $data]);
-                return response()->json(['message' => 'Error de validación.', 'errors' => $e->errors()], 422);
-            } catch (\Exception $e) {
-                Log::error("Error inesperado al sincronizar Polinización: " . $e->getMessage(), ['data' => $data, 'trace' => $e->getTraceAsString()]);
-                return response()->json(['message' => 'Error interno del servidor al sincronizar Polinización.', 'error' => $e->getMessage()], 500);
+            if ($validator->fails()) {
+                Log::warning('❌ Error validación Polinización:', $validator->errors()->toArray());
+                return response()->json([
+                    'message' => 'Error de validación.',
+                    'errors' => $validator->errors()->toArray()
+                ], 422);
             }
+
+            $validated = $validator->validated();
+
+            // ✅ Asignar valores por defecto
+            $validated['tipo_ana'] = $validated['tipo_ana'] ?? 'solido';
+            $validated['nombre_ana'] = $validated['nombre_ana'] ?? 'Sin especificar';
+
+            // ✅ Buscar o crear
+            $polinizacion = Polinizacion::where('visita_id', $validated['visita_id'])->first();
+
+            if (!$polinizacion) {
+                $polinizacion = new Polinizacion();
+                $polinizacion->visita_id = $validated['visita_id'];
+                Log::info('✅ Nueva polinización creada');
+            } else {
+                Log::info('🔄 Actualizando polinización existente');
+            }
+
+            // ✅ Asignar todos los campos
+            $polinizacion->lote_id = $validated['lote_id'] ?? null;
+            $polinizacion->fecha = $validated['fecha'];
+            $polinizacion->n_pases = $validated['n_pases'];
+            $polinizacion->ciclos_ronda = $validated['ciclos_ronda'];
+            $polinizacion->ana = $validated['ana'];
+            $polinizacion->tipo_ana = $validated['tipo_ana'];
+            $polinizacion->nombre_ana = $validated['nombre_ana'];
+            $polinizacion->talco = $validated['talco'];
+            $polinizacion->save();
+
+            Log::info('✅ Polinización sincronizada con éxito.', [
+                'visita_id' => $validated['visita_id'],
+                'lote_id' => $polinizacion->lote_id
+            ]);
+
+            return response()->json([
+                'message' => 'Polinización sincronizada con éxito.',
+                'id' => $polinizacion->id
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::error("❌ Error de validación al sincronizar Polinización: " . $e->getMessage(), [
+                'errors' => $e->errors(),
+                'data' => $data
+            ]);
+            return response()->json([
+                'message' => 'Error de validación.',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error("❌ Error al sincronizar Polinización: " . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'data' => $data
+            ]);
+
+            return response()->json([
+                'message' => 'Error interno del servidor al sincronizar Polinización.',
+                'error' => $e->getMessage()
+            ], 500);
         }
+    }
+
 
 }

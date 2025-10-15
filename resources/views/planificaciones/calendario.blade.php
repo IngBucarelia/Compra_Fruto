@@ -35,8 +35,8 @@
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body d-flex justify-content-between align-items-center">
                     <span class="text-xs font-weight-bold text-primary text-uppercase">Nueva Planificación</span>
-                    <a href="{{ route('planificaciones.create') }}" class="btn btn-primary btn-circle">
-                        <i class="fas fa-plus"></i>
+                     <a href="{{ route('visitas.create') }}" class="btn btn-success btn-circle">
+                                <i class="fas fa-plus"></i>
                     </a>
                 </div>
             </div>
@@ -149,31 +149,57 @@ document.addEventListener('DOMContentLoaded', function() {
         const calendarEl = document.getElementById('calendar');
 
         calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView: 'dayGridMonth',
-            locale: 'es',
-            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek' },
-            buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', day: 'Día', list: 'Lista' },
-            events: { url: '/api/planificaciones', method: 'GET' },
-            eventDidMount: function(info) {
-                const estado = info.event.extendedProps.estado || 'pendiente';
-                info.el.classList.add(`event-${estado}`);
-            },
-            eventClick: function(info) {
-                fetch(`/api/planificacion/${info.event.id}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        document.getElementById('modalTipo').textContent = data.tipo_visita;
-                        document.getElementById('modalFecha').textContent = data.fecha;
-                        document.getElementById('modalEstado').textContent = data.estado;
-                        document.getElementById('modalVerBtn').href = `/planificaciones/${data.id}`;
-                        new bootstrap.Modal(document.getElementById('eventoModal')).show();
-                    });
-            },
-            eventsSet: function(events) {
-                allEvents = events;
-                updateEventCount(allEvents.length);
-            }
-        });
+		    initialView: 'dayGridMonth',
+		    locale: 'es',
+		
+		    headerToolbar: {
+		        left: 'prev,next today',
+		        center: 'title',
+		        right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+		    },
+		
+		    events: { url: '/api/planificaciones', method: 'GET' },
+		
+		    eventContent: function(arg) {
+			    const p = arg.event.extendedProps || {};
+			
+			    return {
+			        html: `
+			            <div style="font-size:11px; line-height:1.2;">
+			                <strong>${p.tipo_visita ?? arg.event.title}</strong><br>
+			                🏢 ${p.proveedor ?? '-'}<br>
+			                🌱 ${p.plantacion ?? '-'}<br>
+			                📍 ${p.ubicacion ?? '-'}<br>
+			                👨‍🌾 ${p.tecnico ?? '-'}
+			            </div>
+			        `
+			    };
+			}
+,
+		
+		    eventDidMount: function(info) {
+		        const estado = info.event.extendedProps.estado || 'pendiente';
+		        info.el.classList.add(`event-${estado}`);
+		    },
+		
+		    eventClick: function(info) {
+		        fetch(`/api/planificacion/${info.event.id}`)
+		            .then(res => res.json())
+		            .then(data => {
+		                document.getElementById('modalTipo').textContent = data.tipo_visita;
+		                document.getElementById('modalFecha').textContent = data.fecha;
+		                document.getElementById('modalEstado').textContent = data.estado;
+		                document.getElementById('modalVerBtn').href = `/planificaciones/${data.id}`;
+		                new bootstrap.Modal(document.getElementById('eventoModal')).show();
+		            });
+		    },
+		
+		    eventsSet: function(events) {
+		        allEvents = events;
+		        updateEventCount(allEvents.length);
+		    }
+		});
+
 
         calendar.render();
 

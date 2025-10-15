@@ -73,7 +73,7 @@
     <form method="POST" action="{{ route('sanidades.update', $sanidad->id) }}">
         @csrf
         @method('PUT')
-
+        <input type="hidden" name="visita_id" value="{{ $visita->id }}">
         <!-- Enfermedades dinámicas -->
         <div id="enfermedades-container" class="mb-4">
             <h5>Enfermedades</h5>
@@ -91,6 +91,36 @@
             <label for="otros">Otros:</label>
             <input type="text" name="otros" class="form-control" value="{{ old('otros', $sanidad->otros) }}">
         </div>
+        <div class="form-check mb-3">
+          <input type="checkbox" name="censo_enfermedades" class="form-check-input"
+                 {{ old('censo_enfermedades', $sanidad->censo_enfermedades) ? 'checked' : '' }}>
+          <label class="form-check-label">Censo de enfermedades</label>
+        </div>
+        <div class="form-group mb-3">
+          <label>Ciclos lectura enfermedades</label>
+          <input type="text" name="ciclos_lectura_enfermedades" class="form-control"
+                 value="{{ old('ciclos_lectura_enfermedades', $sanidad->ciclos_lectura_enfermedades) }}">
+        </div>
+        <div class="form-group mb-3">
+          <label>Ciclos lectura plagas</label>
+          <input type="text" name="ciclos_lectura_plagas" class="form-control"
+                 value="{{ old('ciclos_lectura_plagas', $sanidad->ciclos_lectura_plagas) }}">
+        </div>
+        @foreach ($sanidad->trampas as $trampa)
+	  addTrampa(
+	    "{{ $trampa->ciclos }}",
+	    "{{ $trampa->machos_capturados }}",
+	    "{{ $trampa->hembras_capturadas }}"
+	  );
+	@endforeach
+
+        <div id="trampas-container" class="mb-4">
+          <h5>Trampas Palmarum</h5>
+          <button type="button" class="btn btn-sm btn-primary mb-2" onclick="addTrampa()">➕ Agregar trampa</button>
+        </div>
+
+
+
 
         <div class="form-group mb-3">
             <label for="observaciones">Observaciones:</label>
@@ -151,12 +181,12 @@
   document.addEventListener('DOMContentLoaded', function() {
     // precargar enfermedades desde backend
     @foreach ($sanidad->enfermedades as $enf)
-      addEnfermedad("{{ $enf->nombre }}", "{{ $enf->estado }}");
+      addEnfermedad("{{ $enf->nombre_enfermedad }}", "{{ $enf->estado }}");
     @endforeach
 
     // precargar plagas desde backend
     @foreach ($sanidad->plagas as $plaga)
-      addPlaga("{{ $plaga->nombre }}", "{{ $plaga->estado }}");
+      addPlaga("{{ $plaga->nombre_plaga }}", "{{ $plaga->estado }}");
     @endforeach
 
     // Si no hay ninguna, al menos mostrar un input vacío
@@ -167,5 +197,32 @@
       addPlaga();
     @endif
   });
+  
+  let currentTrampaIndex = 0;
+
+function addTrampa(ciclos = '', machos = '', hembras = '') {
+  const container = document.getElementById('trampas-container');
+  const row = document.createElement('div');
+  row.classList.add('row','mb-2');
+
+  row.innerHTML = `
+    <div class="col-md-4">
+      <input type="text" name="trampas[${currentTrampaIndex}][ciclos]" class="form-control" value="${ciclos}" placeholder="Ciclos">
+    </div>
+    <div class="col-md-3">
+      <input type="number" name="trampas[${currentTrampaIndex}][machos]" class="form-control" value="${machos}" placeholder="Machos">
+    </div>
+    <div class="col-md-3">
+      <input type="number" name="trampas[${currentTrampaIndex}][hembras]" class="form-control" value="${hembras}" placeholder="Hembras">
+    </div>
+    <div class="col-md-2">
+      <button type="button" class="btn btn-danger" onclick="this.closest('.row').remove()">✖️</button>
+    </div>
+  `;
+
+  container.appendChild(row);
+  currentTrampaIndex++;
+}
+
 </script>
 @endsection

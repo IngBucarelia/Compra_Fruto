@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid py-4">
+<div class="container-fluid py-4" style="width: 90%;">
     <div class="row">
         <div class="col-12">
             <!-- Header con Estadísticas -->

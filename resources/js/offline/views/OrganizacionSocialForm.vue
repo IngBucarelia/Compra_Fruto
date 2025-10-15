@@ -533,7 +533,7 @@ export default {
     },
 
     irACierreVisita() {
-      this.$router.push(`/cierre-visita?visita_id=${this.visitaId}`);
+      this.$router.push(`/cierre-visita-social?visita_id=${this.visitaId}`);
     },
 
     irASeccion(seccion) {

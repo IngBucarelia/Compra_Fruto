@@ -4,6 +4,201 @@
    <div class="row mb-4">
     <!-- Contenedor principal para las secciones, para que se apilen correctamente -->
     <div class="all-sections-container">
+      <!-- INFORMACIÓN DE LA VISITA -->
+
+<div
+    v-if="visitaInfo"
+    class="card shadow-sm border-0 mb-4"
+>
+
+    
+<!-- ====== SECCIÓN: INFORMACIÓN GENERAL DE LA FINCA ====== -->
+<div class="card shadow-sm border-success mb-4" v-if="lotesData && lotesData.length > 0">
+  <div class="card-header bg-success text-white">
+    <h5 class="mb-0">
+      <i class="fas fa-chart-bar me-2"></i>
+      Información General de la Finca (Totales)
+    </h5>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-12">
+        <h6 class="mb-3 text-primary">
+          <i class="fas fa-tag me-2"></i>
+          Lote Base: {{ calcularTotalesFinca().nombreLote }}
+        </h6>
+        <div class="row">
+          <div class="col-md-4">
+            <div class="info-box-general mb-3">
+              <label class="fw-bold">
+                <i class="fas fa-ruler-combined me-2"></i>
+                Área Total:
+              </label>
+              <div class="info-value">
+                {{ calcularTotalesFinca().areaTotal }} Ha
+              </div>
+              <small class="text-muted">
+                (Prod: {{ calcularTotalesFinca().haProduccionTotal }} Ha + Des: {{ calcularTotalesFinca().haDesarrolloTotal }} Ha)
+              </small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="info-box-general mb-3">
+              <label class="fw-bold">
+                <i class="fas fa-tree me-2"></i>
+                Total Palmas:
+              </label>
+              <div class="info-value">
+                {{ calcularTotalesFinca().palmasProduccionTotal + calcularTotalesFinca().palmasDesarrolloTotal }}
+              </div>
+              <small class="text-muted">
+                (Prod: {{ calcularTotalesFinca().palmasProduccionTotal }} + Des: {{ calcularTotalesFinca().palmasDesarrolloTotal }})
+              </small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="info-box-general mb-3">
+              <label class="fw-bold">
+                <i class="fas fa-sync-alt me-2"></i>
+                Ciclos Cosecha:
+              </label>
+              <div class="info-value">
+                {{ calcularTotalesFinca().ciclosCosecha }}
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="info-box-general mb-3">
+              <label class="fw-bold">
+                <i class="fas fa-weight-hanging me-2"></i>
+                Prod. Mensual:
+              </label>
+              <div class="info-value">
+                {{ calcularTotalesFinca().produccionMensual }} Ton
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card-header bg-primary text-white">
+
+        <h5 class="mb-0">
+            📋 Información de la Visita
+        </h5>
+
+    </div>
+    <div class="card-body">
+
+        <div class="row g-4">
+
+            <div class="col-12 col-md-6 col-lg-3">
+
+                <div class="info-card">
+
+                    <small>📅 Fecha</small>
+
+                    <h6>{{ visitaInfo.fecha }}</h6>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+
+                <div class="info-card">
+
+                    <small>👨 Técnico</small>
+
+                    <h6>{{ tecnicoInfo?.name }}</h6>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+
+                <div class="info-card">
+
+                    <small>🏢 Proveedor</small>
+
+                    <h6>{{ proveedorInfo?.proveedor_nombre }}</h6>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+
+                <div class="info-card">
+
+                    <small>🌴 Plantación</small>
+
+                    <h6>{{ plantacionInfo?.nombre }}</h6>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+                <div class="info-card">
+
+                    <small>📍 Ubicación</small>
+
+                    <h6>{{ visitaInfo.ubicacion }}</h6>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+                <div class="info-card">
+
+                    <small>📋 Tipo de visita</small>
+
+                    <h6>{{ visitaInfo.tipo_visita }}</h6>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+                <div class="info-card">
+
+                    <small>👤 Recibió la visita</small>
+
+                    <h6>{{ visitaInfo.recibio_visita }}</h6>
+
+                </div>
+
+            </div>
+
+            <div class="col-12">
+
+                <div class="info-card estado-card">
+
+                    <small>Estado</small>
+
+                    <span
+                        class="badge bg-success fs-6 px-3 py-2"
+                    >
+                        {{ visitaInfo.estado }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
       <!-- Áreas -->
       <div class="accordion mb-4" id="accordionArea">
         <div class="accordion-item">
@@ -39,56 +234,7 @@
                     </h5>
                   </div>
                   <div class="card-body">
-                    <div class="row">
-                      <div class="col-md-6">
-                        <div class="info-box-general mb-3">
-                          <label class="fw-bold">
-                            <i class="fas fa-ruler-combined me-2"></i>
-                            Área Total Finca:
-                          </label>
-                          <div class="info-value">
-                            {{ getInformacionGeneral('area_total_finca_hectareas') }} Ha
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="info-box-general mb-3">
-                          <label class="fw-bold">
-                            <i class="fas fa-tree me-2"></i>
-                            Total de Palmas:
-                          </label>
-                          <div class="info-value">
-                            {{ getInformacionGeneral('numero_palmas_total_finca') }}
-                            <small class="text-muted ms-2">(incluye Orden Plantis)</small>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
                     
-                    <div class="row">
-                      <div class="col-md-6">
-                        <div class="info-box-general mb-3">
-                          <label class="fw-bold">
-                            <i class="fas fa-sync-alt me-2"></i>
-                            Ciclos de Cosecha:
-                          </label>
-                          <div class="info-value">
-                            {{ getInformacionGeneral('ciclos_cosecha') }}
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="info-box-general mb-3">
-                          <label class="fw-bold">
-                            <i class="fas fa-weight-hanging me-2"></i>
-                            Producción Total:
-                          </label>
-                          <div class="info-value">
-                            {{ getInformacionGeneral('produccion_toneladas_por_mes') }} Ton/Mes
-                          </div>
-                        </div>
-                      </div>
-                    </div>
                     
                     <!-- Desglose del total de palmas -->
                     <div class="row mt-3 bg-light p-3 rounded">
@@ -388,100 +534,83 @@
       </div>
       <p v-else class="text-muted text-center mb-4">No hay datos de suelo registrados.</p>
 
-      <!-- Labores de Cultivo -->
-      <div class="card border-warning mb-4">
-        <div class="card-header bg-warning text-white">
-          🚜 Labores de Cultivo
+<!-- Labores de Cultivo -->
+<div class="container mt-4">
+    <h2 class="mb-4">📋 Resumen de Labores Registradas</h2>
+
+    <div
+        v-for="(labor, index) in laboresGuardadas"
+        :key="labor.id"
+        class="card mb-4 shadow border-success"
+    >
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                Labor #{{ index + 1 }} -
+                Planta: {{ labor.data.tipo_planta || 'No especificado' }}
+            </h5>
         </div>
-        <div class="card-body p-2">
-          <div v-if="laboresCultivo && laboresCultivo.length > 0">
-            <div v-for="(labor, index) in laboresCultivo" :key="labor.local_id || index" class="mb-3 labor-card">
-              <div class="d-flex justify-content-between align-items-center mb-2 bg-light p-2 rounded">
-                <h6 class="mb-0">Labor #{{ index + 1 }}</h6>
-                <small class="text-muted" v-if="labor.created_at">{{ formatDate(labor.created_at) }}</small>
-              </div>
-              
-              <div class="mb-2" v-if="labor.tipo_planta">
-                <span class="badge bg-info text-dark w-100">
-                  <strong>Tipo Planta:</strong> {{ ucfirst(labor.tipo_planta) || 'N/A' }}
-                </span>
-              </div>
-              
-              <div class="list-group list-group-flush">
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Polinización:</span>
-                  <strong>{{ formatPercentage(labor.polinizacion) }}</strong>
+
+        <div class="card-body">
+
+            <!-- Información general -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Ubicación Hoja:</strong>
+                    {{ labor.data.lugar_ubicacion_hoja || '-' }}
                 </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Limpieza Calle:</span>
-                  <strong>{{ formatPercentage(labor.limpieza_calle) }}</strong>
+
+                <div class="col-md-6">
+                    <strong>Fecha:</strong>
+                    {{ labor.created_at || '-' }}
                 </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Limpieza Plato:</span>
-                  <strong>{{ formatPercentage(labor.limpieza_plato) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Poda:</span>
-                  <strong>{{ formatPercentage(labor.poda) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Fertilización:</span>
-                  <strong>{{ formatPercentage(labor.fertilizacion) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Enmiendas:</span>
-                  <strong>{{ formatPercentage(labor.enmiendas) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Ubicación Tusa/Fibra:</span>
-                  <strong>{{ formatPercentage(labor.ubicacion_tusa_fibra) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Hoja en Barrera:</span>
-                  <strong>{{ formatPercentage(labor.ubicacion_hoja) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Hoja en Plato:</span>
-                  <strong>{{ formatPercentage(labor.lugar_ubicacion_hoja) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Plantas Nectaríferas:</span>
-                  <strong>{{ formatPercentage(labor.plantas_nectariferas) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Cobertura:</span>
-                  <strong>{{ formatPercentage(labor.cobertura) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Labor Cosecha:</span>
-                  <strong>{{ formatPercentage(labor.labor_cosecha) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Calidad Fruta:</span>
-                  <strong>{{ formatPercentage(labor.calidad_fruta) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Recolección Fruta:</span>
-                  <strong>{{ formatPercentage(labor.recoleccion_fruta) }}</strong>
-                </div>
-                <div class="list-group-item py-1 d-flex justify-content-between">
-                  <span>Drenajes:</span>
-                  <strong>{{ formatPercentage(labor.drenajes) }}</strong>
-                </div>
-              </div>
-              
-              <div class="mt-2" v-if="labor.observaciones">
-                <div class="alert alert-info p-2 mb-0">
-                  <strong>Observaciones:</strong> {{ labor.observaciones }}
-                </div>
-              </div>
             </div>
-          </div>
-          <div v-else class="text-center py-3">
-            <p class="text-muted">No hay labores de cultivo registradas</p>
-          </div>
+
+            <!-- Mostrar cada criterio -->
+            <div
+    v-for="(config,key) in criteriosConfig"
+    :key="key"
+    class="mt-3 border rounded p-3">
+
+    <div class="d-flex justify-content-between align-items-center">
+
+        <strong>
+
+            {{ config.titulo }}
+
+        </strong>
+
+        <span class="badge bg-success">
+
+            {{
+                labor.data.porcentajes &&
+                labor.data.porcentajes[key] != null
+                ? labor.data.porcentajes[key]
+                : 0
+            }}%
+
+        </span>
+
+    </div>
+
+    <ul
+        v-if="getLaborDetallesSeleccionadas(labor,key).length"
+        class="mt-2">
+
+        <li
+            v-for="item in getLaborDetallesSeleccionadas(labor,key)"
+            :key="item.index">
+
+            {{ item.texto }}
+
+        </li>
+
+    </ul>
+
+</div>
+
         </div>
-      </div>
+    </div>
+</div>
 
       <!-- Evaluación de Cosecha -->
       <div class="card border-info mb-4">
@@ -575,7 +704,8 @@
       <div class="card-body">
         <div class="row">
           <div class="col-6 col-md-3 mb-3" v-for="(img, idx) in cierreVisita.imagenes" :key="idx">
-            <img :src="img" class="img-thumbnail w-100" style="height: 150px; object-fit: cover;" alt="Imagen de la visita" />
+            <img :src="img?.url || img?.base64 || img" class="img-thumbnail w-100" style="height: 150px; object-fit: cover;" alt="Imagen de la visita" />
+            <div v-if="img && img.descripcion" class="mt-2 small text-muted">{{ img.descripcion }}</div>
           </div>
         </div>
       </div>
@@ -583,8 +713,11 @@
 
     <!-- Acciones -->
     <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
+      <button class="btn btn-primary" @click="generarPDFPalmicultor">
+        🖨️ Generar PDF Palmicultor
+      </button>
       <button class="btn btn-primary" @click="generarPDF">
-        🖨️ Generar PDF
+        🖨️ Generar PDF Técnico
       </button>
       <button class="btn btn-outline-success" @click="descargarExcel">
         📥 Exportar a Excel
@@ -632,18 +765,55 @@
   </div>
 </div>
 
-
+<!-- ============================================ -->
+<!-- MODAL DE CARGA PARA GENERACIÓN DE PDF       -->
+<!-- ============================================ -->
+<div v-if="mostrarModalCarga" class="modal-carga-overlay">
+  <div class="modal-carga-content">
+    <div class="modal-carga-icon">
+      <i class="fas fa-file-pdf" style="font-size: 48px; color: #e53935;"></i>
+    </div>
+    <h3 class="modal-carga-title">Generando PDF...</h3>
+    <p class="modal-carga-text">Por favor espera mientras se genera el informe de visita.</p>
+    
+    <!-- Barra de progreso -->
+    <div class="progress-bar-container">
+      <div class="progress-bar" :style="{ width: progresoPDF + '%' }"></div>
+    </div>
+    <p class="modal-carga-progreso">{{ progresoPDF }}%</p>
+    
+    <!-- Spinner -->
+    <div class="spinner-container">
+      <div class="spinner"></div>
+    </div>
+    
+    <p class="modal-carga-subtext">
+      <i class="fas fa-info-circle" style="color: #81c784;"></i>
+      Modo offline activo
+    </p>
+  </div>
+</div>
 </template>
 
 <script>
 import { getFormDataByVisita, getAllDataFromStore } from '../store/indexeddb'
-import { generarResumenPDF } from '../utils/pdfGenerator'
+import { generarResumenPDF } from '../utils/pdfGenerator' 
+import { generarResumenPDFPalmicultor } from '../utils/pdfGenerator2'
 import { exportarResumenExcel } from '../utils/excelExporter'
 import { sincronizarDatosOffline } from '../utils/sincronizador'
 
 export default {
   data() {
     return {
+      mostrarModalCarga: false,
+      progresoPDF: 0,
+      intervaloCarga: null,
+      visitaInfo: {},
+        plantacionInfo: {},
+        proveedorInfo: {},
+        tecnicoInfo: {},
+
+
       diseaseFieldMapInvertido: {
       'opsophanes': 'Opsophanes',
       'pudricion_cogollo': 'Pudrición del cogollo',
@@ -660,7 +830,8 @@ export default {
       'anillos': 'Anillos',
       'corte_en_v': 'Corte en V',
         // indica si ya terminó
-    },mostrar: false,   // controla visibilidad del modal
+    },mostrar: false, 
+    lotesData: [],  
       completo: false,
       visitaId: null,
       areas: [],
@@ -669,6 +840,7 @@ export default {
       sanidad: null,
       suelo: null,
       laboresCultivo: [],
+      laboresGuardadas: [],
       evaluacionesCosecha: [],
       isOnline: navigator.onLine,
       cierreVisita: {
@@ -679,18 +851,220 @@ export default {
         firma_responsable: null,
         firma_recibe: null,
         firma_testigo: null,
-        imagenes: []
-      }
+        imagenes: [],
+       
+      },
+        criteriosConfig: {
+        labor_polinizacion: { titulo: '1. Polinización', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Realiza apertura de bráctea mayor al 80% de la flor' },
+            { index: 2, texto: 'Se evidencian racimos con conformación mayor al 70%' },
+            { index: 3, texto: 'Lleva registro de campo de la labor' }
+        ]},
+        limpieza_calle: { titulo: '2. Limpieza de calles', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Realiza corte de malezas en el área de la calle' },
+            { index: 2, texto: 'El ancho de la calle permite la ejecución' },
+            { index: 3, texto: 'El alto de la cobertura no supera los 20 cm' }
+        ]},
+        limpieza_plato: { titulo: '3. Limpieza de plato', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Ancho adecuado (1,5 a 2 m)' },
+            { index: 2, texto: 'Libre de hojas y residuos' },
+            { index: 3, texto: 'Se realiza recolección de pepa' }
+        ]},
+        poda: { titulo: '4. Poda', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Corte a no más de 4 cm del estípite' },
+            { index: 2, texto: 'Cantidad adecuada de hojas' },
+            { index: 3, texto: 'No menos de 36 hojas funcionales' }
+        ]},
+        fertilizacion: { titulo: '5. Fertilización y enmiendas', tipo: 'checkbox', ponderacion: 25.0, opciones: [
+            { index: 1, texto: 'Plan según análisis' },
+            { index: 2, texto: 'Realiza aplicación de enmiendas' },
+            { index: 3, texto: 'Aplicación en forma y lugar correcto' },
+            { index: 4, texto: 'Lleva registros' }
+        ]},
+        ubicacion_tusa_fibra: { titulo: '6. Ubicación de biomasa', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Lleva registros' },
+            { index: 2, texto: 'Aplicación alrededor del plato' },
+            { index: 3, texto: 'Distribución uniforme' }
+        ]},
+        ubicacion_hoja: { titulo: '7. Ubicación de la hoja', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Aprovechamiento materia orgánica' },
+            { index: 2, texto: 'Ubicación en palera' },
+            { index: 3, texto: 'Cortes y disposición adecuada' }
+        ]},
+        plantas_nectariferas: { titulo: '8. Plantas nectaríferas', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Área de producción' },
+            { index: 2, texto: 'Plantas establecidas' },
+            { index: 3, texto: 'Mantenimiento realizado' }
+        ]},
+        cobertura: { titulo: '9. Cobertura', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Cobertura establecida' },
+            { index: 2, texto: 'Ubicación calle palera' },
+            { index: 3, texto: 'No cuenta con cobertura' }
+        ]},
+        labor_cosecha: { titulo: '10. Labor de cosecha', tipo: 'checkbox', ponderacion: 20.0, opciones: [
+            { index: 1, texto: 'Diligencia registros' },
+            { index: 2, texto: 'Corte adecuado de hojas' },
+            { index: 3, texto: 'Dispone hojas cortadas' },
+            { index: 4, texto: 'Recolección de pepa' },
+            { index: 5, texto: 'Recolección de todos los racimos' }
+        ]},
+        labor_recoleccion_fruta: { titulo: '11. Recolección de la fruta', tipo: 'select', opciones: [
+            { index: 1, texto: 'Mismo día (100%)', valorPorcentaje: 100 },
+            { index: 2, texto: '1 a 2 días después (50%)', valorPorcentaje: 50 },
+            { index: 3, texto: '3 o más días (0%)', valorPorcentaje: 0 }
+        ]},
+        drenajes: { titulo: '12. Drenajes', tipo: 'checkbox', ponderacion: 33.3333, opciones: [
+            { index: 1, texto: 'Cuenta con sistema de drenajes' },
+            { index: 2, texto: 'Mantenimiento realizado' },
+            { index: 3, texto: 'Cuenta con paso mular' }
+        ]}
+      },
+      mostrar: false,
+      completo: false,
+      visitaId: null,
+
+       loteId: null, 
+      loteActivo: null 
     }
   },
-  async mounted() {
-    this.visitaId = new URLSearchParams(window.location.search).get('visita_id') || localStorage.getItem('visita_id')
-    localStorage.setItem('visita_id', this.visitaId)
+ async mounted() {
+  const offline = JSON.parse(localStorage.getItem('offline_data'));
 
-    await this.loadAllData()
-    },
+  if (offline) {
+    this.visitaInfo = offline.visita;
+    this.plantacionInfo = offline.plantacion;
+    this.proveedorInfo = offline.proveedor;
+    this.tecnicoInfo = offline.tecnico;
+  }
+
+  // ===== CREAR urlParams UNA SOLA VEZ AQUÍ =====
+  const urlParams = new URLSearchParams(window.location.search);
+
+  // Obtener IDs de query params
+  this.visitaId = urlParams.get('visita_id') || localStorage.getItem('visita_id');
+  this.loteId = urlParams.get('lote_id');
+
+  // Si no se encontraron en query params, intentar desde la URL path
+  if (!this.visitaId || !this.loteId) {
+    const pathSegments = window.location.pathname.split('/');
+    const lastSegment = pathSegments[pathSegments.length - 1];
+    const secondLastSegment = pathSegments[pathSegments.length - 2];
+    
+    if (!this.visitaId) this.visitaId = lastSegment;
+    if (!this.loteId) this.loteId = secondLastSegment;
+  }
+  
+  console.log('🔍 LOTE_ID obtenido:', this.loteId);
+  console.log('🔍 VISITA_ID obtenido:', this.visitaId);
+  
+  localStorage.setItem('visita_id', this.visitaId);
+
+  // Obtener lote activo desde localStorage
+  try {
+    const loteActivoStr = localStorage.getItem('lote_activo');
+    if (loteActivoStr) {
+      this.loteActivo = JSON.parse(loteActivoStr);
+      console.log('✅ Lote activo desde localStorage:', this.loteActivo);
+    }
+  } catch (e) {
+    console.warn('Error al leer lote_activo:', e);
+  }
+
+  console.log('🔍 LOTE_ACTIVO:', this.loteActivo);
+
+  await this.loadAllData();
+},
     methods: {
+      iniciarProgresoPDF() {
+    this.progresoPDF = 0
+    this.mostrarModalCarga = true
+    
+    // Simular progreso cada 300ms
+    this.intervaloCarga = setInterval(() => {
+      if (this.progresoPDF < 90) {
+        // Avanza más rápido al inicio, más lento al final
+        const incremento = this.progresoPDF < 50 ? 5 : 2
+        this.progresoPDF = Math.min(this.progresoPDF + incremento, 90)
+      }
+    }, 300)
+  },
 
+  // Método para completar el progreso
+  completarProgresoPDF() {
+    if (this.intervaloCarga) {
+      clearInterval(this.intervaloCarga)
+      this.intervaloCarga = null
+    }
+    this.progresoPDF = 100
+    
+    // Cerrar modal después de 1 segundo
+    setTimeout(() => {
+      this.mostrarModalCarga = false
+      this.progresoPDF = 0
+    }, 1000)
+  },
+
+  // Método para cerrar modal en caso de error
+  cerrarModalCarga() {
+    if (this.intervaloCarga) {
+      clearInterval(this.intervaloCarga)
+      this.intervaloCarga = null
+    }
+    this.mostrarModalCarga = false
+    this.progresoPDF = 0
+  },
+
+      // Agrega este método en RevisionFinal.vue
+    calcularTotalesFinca() {
+      // Obtener datos del lote base
+      let loteBase = {};
+      if (this.lotesData && this.lotesData.length > 0) {
+        const lote = this.lotesData[0];
+        loteBase = lote.formData || lote;
+      }
+
+      // Sumar áreas registradas en la visita
+      let totalHaProduccion = 0;
+      let totalHaDesarrollo = 0;
+      let totalPalmasProduccion = 0;
+      let totalPalmasDesarrollo = 0;
+
+      if (this.areas && this.areas.length > 0) {
+        this.areas.forEach(area => {
+          // Sumar áreas en producción
+          if (area.estado === 'produccion') {
+            totalHaProduccion += parseFloat(area.area_palmas_produccion_hectareas) || 0;
+            totalPalmasProduccion += parseInt(area.numero_palmas_produccion) || 0;
+          }
+          // Sumar áreas en desarrollo
+          if (area.estado === 'desarrollo') {
+            totalHaDesarrollo += parseFloat(area.area_palmas_desarrollo_hectareas) || 0;
+            totalPalmasDesarrollo += parseInt(area.numero_palmas_desarrollo) || 0;
+          }
+        });
+      }
+
+      // Sumar con los datos del lote base
+      const haProduccionTotal = (parseFloat(loteBase.ha_produccion_total) || 0) + totalHaProduccion;
+      const haDesarrolloTotal = (parseFloat(loteBase.ha_desarrollo_total) || 0) + totalHaDesarrollo;
+      const palmasProduccionTotal = (parseInt(loteBase.palmas_produccion_total) || 0) + totalPalmasProduccion;
+      const palmasDesarrolloTotal = (parseInt(loteBase.palmas_desarrollo_total) || 0) + totalPalmasDesarrollo;
+
+      // Área total = ha producción + ha desarrollo
+      const areaTotal = haProduccionTotal + haDesarrolloTotal;
+
+      return {
+        areaTotal: areaTotal.toFixed(2),
+        haProduccionTotal: haProduccionTotal.toFixed(2),
+        haDesarrolloTotal: haDesarrolloTotal.toFixed(2),
+        palmasProduccionTotal: palmasProduccionTotal,
+        palmasDesarrolloTotal: palmasDesarrolloTotal,
+        ciclosCosecha: loteBase.ciclos_cosecha || 'N/A',
+        produccionMensual: loteBase.produccion_mensual || 'N/A',
+        plantacionId: loteBase.plantacion_id || 'N/A',
+        nombreLote: loteBase.nombre || 'N/A'
+      };
+    },
 
         getOrdenPlantisBadgeClass(estado) {
         return estado === 'produccion' ? 'bg-success' : 'bg-info';
@@ -764,6 +1138,14 @@ export default {
         if (value === 'no') return 'No';
         return 'N/A';
       },
+      getLaborDetallesSeleccionadas(labor, key) {
+        const detalles = labor?.data?.detalles?.[key];
+        if (!detalles || !this.criteriosConfig[key] || !Array.isArray(this.criteriosConfig[key].opciones)) {
+          return [];
+        }
+
+        return this.criteriosConfig[key].opciones.filter(opcion => opcion && detalles[opcion.index]);
+      },
       irAInicioLaravel() {
           if (!confirm('¿Salir y borrar todos los datos?')) return;
           
@@ -789,273 +1171,317 @@ export default {
           modal.show();
         },
 
-
-        async loadAllData() {
+async loadAllData() {
       try {
-        const visitaId = Number(this.visitaId) || this.visitaId
+        console.log('📂 Cargando todos los datos...');
         
-        // 🔴 PRIMERO: Cargar información de la visita
-        console.log('🔍 Buscando información de visita ID:', visitaId)
+        //=========================
+        // INFORMACIÓN DE LA VISITA
+        //=========================
+        const offlineData = JSON.parse(localStorage.getItem("offline_data") || "{}");
+        console.log("OFFLINE DATA:", offlineData);
+
+        this.visitaInfo = offlineData.visita || {};
+        this.proveedorInfo = offlineData.proveedor || {};
+        this.plantacionInfo = offlineData.plantacion || {};
+        this.tecnicoInfo = offlineData.tecnico || {};
+        this.lotesInfo = offlineData.lotes || [];
+
+        // Unificar toda la información
+        this.visitaInfo = {
+          ...this.visitaInfo,
+          proveedor: this.proveedorInfo,
+          plantacion: this.plantacionInfo,
+          tecnico: this.tecnicoInfo
+        };
+
+        const visitaId = Number(this.visitaId) || this.visitaId;
+        console.log('🔍 VISITA_ID actual:', visitaId);
+
+        //=========================
+        // LOTES - CARGAR DESDE INDEXEDDB
+        //=========================
+        console.log('🔍 Buscando lotes en IndexedDB...');
+        const allLotes = await getAllDataFromStore("lotes") || [];
+        console.log('📦 Todos los lotes en IndexedDB:', allLotes);
         
-        // 1. Intentar desde localStorage (la forma más común en tu app)
-        const lsKey = 'visita_offline_' + visitaId
-        const lsData = localStorage.getItem(lsKey)
+        // FILTRAR POR LOTE ACTIVO O LOTE_ID DE LA URL
+        let loteFiltrado = null;
         
-        if (lsData) {
-          this.visitaInfo = JSON.parse(lsData)
-          console.log('✅ Visita cargada desde localStorage:', this.visitaInfo)
+        // Primero intentar con loteActivo desde localStorage
+        if (this.loteActivo) {
+          const loteActivoId = Number(this.loteActivo.id);
+          loteFiltrado = allLotes.find(l => {
+            const lId = Number(l.id) || Number(l.formData?.id) || Number(l.lote_id);
+            return lId === loteActivoId;
+          });
+          console.log('🔍 Buscando por loteActivo.id:', loteActivoId, 'Encontrado:', !!loteFiltrado);
+        }
+        
+        // Si no se encontró, intentar con loteId de la URL
+        if (!loteFiltrado && this.loteId) {
+          const loteIdNum = Number(this.loteId);
+          loteFiltrado = allLotes.find(l => {
+            const lId = Number(l.id) || Number(l.formData?.id) || Number(l.lote_id);
+            return lId === loteIdNum;
+          });
+          console.log('🔍 Buscando por loteId URL:', loteIdNum, 'Encontrado:', !!loteFiltrado);
+        }
+        
+        // Si no se encontró por ID, intentar buscar por nombre
+        if (!loteFiltrado && this.loteActivo) {
+          loteFiltrado = allLotes.find(l => {
+            const lNombre = l.formData?.nombre || l.nombre;
+            return lNombre === this.loteActivo.nombre;
+          });
+          console.log('🔍 Buscando por nombre:', this.loteActivo.nombre, 'Encontrado:', !!loteFiltrado);
+        }
+        
+        // Si aún no se encontró, usar el primer lote como fallback
+        if (!loteFiltrado && allLotes.length > 0) {
+          console.warn('⚠️ No se encontró el lote específico, usando el primero');
+          loteFiltrado = allLotes[0];
+        }
+
+        // Construir array con el lote filtrado
+        if (loteFiltrado) {
+          const formData = loteFiltrado.formData || loteFiltrado;
+          this.lotesData = [{
+            ...loteFiltrado,
+            formData: formData
+          }];
+          console.log('✅ Lote filtrado cargado:', this.lotesData[0]);
+          console.log('📊 formData del lote:', this.lotesData[0].formData);
         } else {
-          // 2. Buscar en IndexedDB
-          const allVisitas = await getAllDataFromStore('visita') || []
-          console.log('📊 Total visitas en IndexedDB:', allVisitas.length)
-          
-          // Buscar la visita específica por ID - revisar múltiples formatos
-          let visitaEncontrada = null
-          
-          for (const v of allVisitas) {
-            // Verificar diferentes estructuras posibles
-            const formData = v.formData || v
-            
-            // Verificar diferentes nombres de campo para el ID
-            const posiblesIds = [
-              formData.id,
-              formData.visita_id,
-              formData.local_id,
-              v.id,
-              v.visita_id,
-              v.local_id
-            ]
-            
-            const coincide = posiblesIds.some(id => {
-              if (id === undefined || id === null) return false
-              const idNum = Number(id)
-              const visitaIdNum = Number(visitaId)
-              return idNum == visitaIdNum || String(id) === String(visitaId)
-            })
-            
-            if (coincide) {
-              visitaEncontrada = formData
-              console.log('🎯 Visita encontrada en IndexedDB:', formData)
-              break
-            }
-          }
-          
-          this.visitaInfo = visitaEncontrada
-          
-          // 3. Si no se encuentra en IndexedDB, buscar datos dispersos
-          if (!this.visitaInfo || Object.keys(this.visitaInfo).length === 0) {
-            console.log('⚠️ No se encontró visita estructurada, usando datos dispersos')
-            
-            this.visitaInfo = {
-              // Intentar obtener de localStorage (campos individuales)
-              fecha: localStorage.getItem('fecha_visita') || 
-                    localStorage.getItem('visita_fecha') || 
-                    new Date().toISOString(),
-              tecnico_campo: localStorage.getItem('tecnico_nombre') || 
-                          localStorage.getItem('usuario_nombre') || 
-                          'Técnico No Asignado',
-              tipo_visita: localStorage.getItem('tipo_visita') || 'Visita Técnica',
-              ubicacion: localStorage.getItem('ubicacion_visita') || 
-                        localStorage.getItem('plantacion_ubicacion') || 
-                        'Ubicación no especificada',
-              proveedor: {
-                nombre: localStorage.getItem('proveedor_nombre') || 
-                      localStorage.getItem('nombre_proveedor') || 
-                      'No especificado'
-              },
-              plantacion: {
-                nombre: localStorage.getItem('plantacion_nombre') || 
-                      localStorage.getItem('finca_nombre') || 
-                      'No especificado'
-              }
-            }
-            
-            // Guardar esta estructura en localStorage para futuras cargas
-            localStorage.setItem(lsKey, JSON.stringify(this.visitaInfo))
-          }
+          this.lotesData = [];
+          console.warn('⚠️ No se encontró ningún lote');
         }
-        
-        // 🟡 NORMALIZAR ESTRUCTURA para el PDF
-        // Esto es CRÍTICO - el PDF espera una estructura específica
-        if (this.visitaInfo) {
-          // Si la visita viene con campos planos (proveedor_nombre), convertimos a estructura anidada
-          if (this.visitaInfo.proveedor_nombre && !this.visitaInfo.proveedor) {
-            this.visitaInfo.proveedor = { 
-              nombre: this.visitaInfo.proveedor_nombre 
+
+        //=========================
+        // ÁREAS
+        //=========================
+        const allAreas = await getAllDataFromStore("area") || [];
+        this.areas = allAreas.filter(a => Number(a.visita_id) == Number(visitaId));
+        console.log("Áreas:", this.areas.length);
+
+        //=========================
+        // EVALUACIÓN COSECHA
+        //=========================
+        const allEvaluaciones = await getAllDataFromStore("evaluacion_cosecha") || [];
+        this.evaluacionesCosecha = allEvaluaciones.filter(e => Number(e.visita_id) == Number(visitaId));
+
+        //=========================
+        // FERTILIZACIÓN
+        //=========================
+        const allFertilizaciones = await getAllDataFromStore("fertilizacion") || [];
+        this.fertilizaciones = allFertilizaciones.filter(f => Number(f.visita_id) == Number(visitaId));
+
+        //=========================
+        // POLINIZACIÓN
+        //=========================
+        const allPolinizaciones = await getAllDataFromStore("polinizacion") || [];
+        this.polinizaciones = allPolinizaciones.filter(p => Number(p.visita_id) == Number(visitaId));
+
+        //=========================
+        // SANIDAD
+        //=========================
+        const allSanidad = await getAllDataFromStore("sanidad") || [];
+        this.sanidad = allSanidad.find(s => Number(s.visita_id) == Number(visitaId)) || null;
+
+        //=========================
+        // SUELO
+        //=========================
+        const allSuelos = await getAllDataFromStore("suelo") || [];
+        this.suelo = allSuelos.find(s => Number(s.visita_id) == Number(visitaId)) || null;
+
+        //=========================
+        // LABORES
+        //=========================
+        const allLabores = await getAllDataFromStore("labores_cultivo") || [];
+        this.laboresGuardadas = allLabores.map(labor => {
+          const data = labor.formData || labor;
+          return {
+            ...labor,
+            id: labor.id || labor.local_id || 8,
+            created_at: labor.created_at || data.created_at 
+              ? new Date(labor.created_at || data.created_at).toLocaleDateString('es-CO') 
+              : '-',
+            data: {
+              ...data,
+              tipo_planta: data.tipo_planta || labor.tipo_planta || "No especificado",
+              lugar_ubicacion_hoja: data.lugar_ubicacion_hoja || labor.lugar_ubicacion_hoja || "-",
+              porcentajes: data.porcentajes || labor.porcentajes || {},
+              detalles: data.detalles || labor.detalles || {}
             }
-            delete this.visitaInfo.proveedor_nombre
-          }
-          
-          if (this.visitaInfo.plantacion_nombre && !this.visitaInfo.plantacion) {
-            this.visitaInfo.plantacion = { 
-              nombre: this.visitaInfo.plantacion_nombre 
-            }
-            delete this.visitaInfo.plantacion_nombre
-          }
-          
-          // Asegurar que todos los campos requeridos existan
-          this.visitaInfo = {
-            proveedor: this.visitaInfo.proveedor || { nombre: 'No especificado' },
-            plantacion: this.visitaInfo.plantacion || { nombre: 'No especificado' },
-            ubicacion: this.visitaInfo.ubicacion || 'No especificada',
-            tecnico_campo: this.visitaInfo.tecnico_campo || 'No asignado',
-            fecha: this.visitaInfo.fecha || new Date().toISOString(),
-            tipo_visita: this.visitaInfo.tipo_visita || 'Visita técnica',
-            // Mantener cualquier otro campo adicional
-            ...this.visitaInfo
-          }
-          
-          // Eliminar posibles duplicados
-          delete this.visitaInfo.proveedor_nombre
-          delete this.visitaInfo.plantacion_nombre
-        }
-        
-        console.log('📋 Información de visita normalizada para PDF:', this.visitaInfo)
-        
-        // 🟡 LUEGO: Cargar todas las otras cosas
-        console.log('📂 Cargando áreas para visita ID:', visitaId)
-        const allAreas = await getAllDataFromStore('area') || []
-        this.areas = allAreas.filter(a => {
-          const areaVisitaId = Number(a.visita_id) || a.visita_id
-          const coincide = areaVisitaId == visitaId
-          if (coincide) {
-            console.log(`✅ Área encontrada: ${a.variedad || 'Sin variedad'} (${a.material || 'Sin material'})`)
-          }
-          return coincide
-        })
-        console.log(`📊 Total áreas cargadas: ${this.areas.length}`)
-        
-        // Cargar evaluaciones de cosecha
-        console.log('📂 Cargando evaluaciones de cosecha...')
-        const allEvaluaciones = await getAllDataFromStore('evaluacion_cosecha') || []
-        this.evaluacionesCosecha = allEvaluaciones.filter(e => {
-          const evalVisitaId = Number(e.visita_id) || e.visita_id
-          return evalVisitaId == visitaId
-        })
-        console.log(`📊 Total evaluaciones: ${this.evaluacionesCosecha.length}`)
-        
-        // Cargar fertilizaciones
-         const allFertilizaciones = await getAllDataFromStore('fertilizacion') || [];
-        this.fertilizaciones = allFertilizaciones.filter(f => f.visita_id == this.visitaId);
-        
-      
-        
-        // Cargar polinizaciones
-        console.log('📂 Cargando polinizaciones...')
-        const allPolinizaciones = await getAllDataFromStore('polinizacion') || []
-        this.polinizaciones = allPolinizaciones.filter(p => {
-          const poliVisitaId = Number(p.visita_id) || p.visita_id
-          return poliVisitaId == visitaId
-        })
-        console.log(`📊 Total polinizaciones: ${this.polinizaciones.length}`)
-        
-        // Cargar sanidad
-        console.log('📂 Cargando sanidad...')
-        const allSanidad = await getAllDataFromStore('sanidad') || []
-        this.sanidad = allSanidad.find(s => {
-          const sanidadVisitaId = Number(s.visita_id) || s.visita_id
-          return sanidadVisitaId == visitaId
-        }) || null
-        console.log(`📊 Sanidad cargada: ${this.sanidad ? 'Sí' : 'No'}`)
-        
-        // Cargar suelo
-        console.log('📂 Cargando suelo...')
-        const allSuelos = await getAllDataFromStore('suelo') || []
-        this.suelo = allSuelos.find(s => {
-          const sueloVisitaId = Number(s.visita_id) || s.visita_id
-          return sueloVisitaId == visitaId
-        }) || null
-        console.log(`📊 Suelo cargado: ${this.suelo ? 'Sí' : 'No'}`)
-        
-        // Cargar labores de cultivo
-        console.log('📂 Cargando labores de cultivo...')
-        const allLabores = await getAllDataFromStore('labores_cultivo') || []
-        this.laboresCultivo = allLabores.filter(l => {
-          const laborVisitaId = Number(l.visita_id) || l.visita_id
-          return laborVisitaId == visitaId
-        })
-        console.log(`📊 Total labores: ${this.laboresCultivo.length}`)
-        
-        // Cargar cierre de visita
-        console.log('📂 Cargando cierre de visita...')
-        const allCierres = await getAllDataFromStore('cierre_visitas') || []
-        const cierre = allCierres.find(c => {
-          const cierreVisitaId = Number(c.visita_id) || c.visita_id
-          return cierreVisitaId == visitaId
-        })
-        
+          };
+        });
+
+        //=========================
+        // CIERRE VISITA
+        //=========================
+        const allCierres = await getAllDataFromStore("cierre_visitas") || [];
+        const cierre = allCierres.find(c => Number(c.visita_id) == Number(visitaId));
         if (cierre) {
           this.cierreVisita = {
             ...this.cierreVisita,
             ...cierre
-          }
-          console.log(`✅ Cierre cargado con ${cierre.imagenes?.length || 0} imágenes`)
-        } else {
-          console.log('⚠️ No se encontró cierre de visita')
+          };
         }
-        
-        // 🔴 VERIFICACIÓN FINAL - mostrar lo que se cargó
-        console.log('=== RESUMEN DE DATOS CARGADOS ===')
-        console.log(`🌴 Áreas: ${this.areas.length}`)
-        console.log(`💩 Fertilizaciones: ${this.fertilizaciones.length}`)
-        console.log(`🌸 Polinizaciones: ${this.polinizaciones.length}`)
-        console.log(`🏥 Sanidad: ${this.sanidad ? 'Sí' : 'No'}`)
-        console.log(`🌱 Suelo: ${this.suelo ? 'Sí' : 'No'}`)
-        console.log(`🔧 Labores: ${this.laboresCultivo.length}`)
-        console.log(`📈 Evaluaciones: ${this.evaluacionesCosecha.length}`)
-        console.log(`📋 Información de visita: ${this.visitaInfo ? 'Sí' : 'No'}`)
-        
-        if (this.visitaInfo) {
-          console.log('📝 Datos de visita:')
-          console.log('- Proveedor:', this.visitaInfo.proveedor?.nombre)
-          console.log('- Plantación:', this.visitaInfo.plantacion?.nombre)
-          console.log('- Ubicación:', this.visitaInfo.ubicacion)
-          console.log('- Técnico:', this.visitaInfo.tecnico_campo)
-          console.log('- Fecha:', this.visitaInfo.fecha)
-        }
-        
-        console.log('✅ TODOS los datos cargados exitosamente')
-        
+
+        console.log("=================================");
+        console.log("📊 RESUMEN DE DATOS CARGADOS:");
+        console.log("VISITA:", this.visitaInfo);
+        console.log("PROVEEDOR:", this.proveedorInfo);
+        console.log("PLANTACION:", this.plantacionInfo);
+        console.log("TECNICO:", this.tecnicoInfo);
+        console.log("LOTE SELECCIONADO:", this.lotesData.length > 0 ? this.lotesData[0].formData?.nombre : 'Ninguno');
+        console.log("AREAS:", this.areas.length);
+        console.log("FERTILIZACIONES:", this.fertilizaciones.length);
+        console.log("POLINIZACIONES:", this.polinizaciones.length);
+        console.log("LABORES:", this.laboresGuardadas.length);
+        console.log("EVALUACIONES:", this.evaluacionesCosecha.length);
+        console.log("=================================");
+
       } catch (error) {
-        console.error('❌ Error cargando datos:', error)
-        console.error('Stack trace:', error.stack)
-        alert('Error al cargar los datos: ' + error.message)
+        console.error('❌ Error al cargar datos:', error);
+        console.error(error.stack);
+        alert("Error al cargar los datos: " + error.message);
       }
     },
-    // En tu componente, actualiza el método generarPDF:
-  async generarPDF() {
-  // Verificar que tenemos datos mínimos
-  if (!this.visitaInfo || !this.visitaInfo.proveedor || !this.visitaInfo.plantacion) {
-    console.warn('⚠️ Información de visita incompleta, forzando carga...')
-    await this.loadAllData()
+
+ 
+
+
+getLoteData() {
+  console.log('🔍 getLoteData() - lotesData:', this.lotesData);
+  if (this.lotesData && this.lotesData.length > 0) {
+    const lote = this.lotesData[0];
+    console.log('🔍 Lote encontrado:', lote);
+    
+    // Extraer formData correctamente
+    const formData = lote.formData || lote;
+    console.log('🔍 formData extraído:', formData);
+    
+    return formData;
   }
-  
-  // Mostrar qué vamos a enviar al PDF
-  console.log('📤 Enviando al generador de PDF:')
-  console.log('Proveedor:', this.visitaInfo?.proveedor?.nombre || 'No definido')
-  console.log('Plantación:', this.visitaInfo?.plantacion?.nombre || 'No definida')
-  console.log('Áreas:', this.areas?.length || 0)
-  console.log('Fertilizaciones:', this.fertilizaciones?.length || 0)
-  
-  await generarResumenPDF({
-    areas: this.areas || [],
-    fertilizaciones: this.fertilizaciones || [],
-    polinizaciones: this.polinizaciones || [],
-    sanidad: this.sanidad,
-    suelo: this.suelo,
-    laboresCultivo: this.laboresCultivo || [],
-    evaluacionesCosecha: this.evaluacionesCosecha || [],
-    cierreVisita: this.cierreVisita || {},
-    visitaInfo: this.visitaInfo || {
-      proveedor: { nombre: 'No especificado' },
-      plantacion: { nombre: 'No especificado' },
-      ubicacion: 'No especificada',
-      tecnico_campo: 'No asignado',
-      fecha: new Date().toISOString()
-    },
-    headerImagePath: '/images/header.png',
-    footerImagePath: '/images/footer.png'
-  });
+  console.warn('⚠️ No se encontraron lotes');
+  return null;
+},
+    // En tu componente, actualiza el método generarPDF:
+ async generarPDF() {
+  try {
+    console.log('--- 🛡️ INICIANDO FLUJO GENERAR PDF ---');
+          this.iniciarProgresoPDF();
+
+    // 1. Verificar datos mínimos antes de continuar
+    if (!this.visitaInfo || !this.visitaInfo.proveedor || !this.visitaInfo.plantacion) {
+      console.warn('⚠️ Información de visita incompleta, forzando carga...');
+      await this.loadAllData();
+    }
+    
+    // 2. Auditoría rigurosa de lo que se va a enviar
+    console.log('📦 DATOS LISTOS PARA ENVIAR:', {
+      lotesCount: this.lotesData?.length || 0, // <-- AGREGAR ESTO
+      areasCount: this.areas?.length,
+      fertilizacionesCount: this.fertilizaciones?.length,
+      polinizacionesCount: this.polinizaciones?.length,
+      laboresCount: this.laboresGuardadas?.length,
+      tieneSanidad: !!this.sanidad,
+      tieneSuelo: !!this.suelo,
+      tieneCierre: !!this.cierreVisita,
+      imagenesCierreCount: this.cierreVisita?.imagenes?.length || 0
+    });
+
+    // 3. Verificar datos de lotes
+    console.log('🔍 Verificando lotesData:', this.lotesData);
+    
+    // Obtener datos del lote
+    const loteData = this.getLoteData();
+    console.log('📦 Datos del lote para PDF:', loteData);
+
+    // 4. Ejecución protegida
+    await generarResumenPDF({
+      lotes: this.lotesData || [], // <-- Asegurar que siempre sea un array
+      areas: this.areas || [],
+      fertilizaciones: this.fertilizaciones || [],
+      polinizaciones: this.polinizaciones || [],
+      sanidad: this.sanidad,
+      suelo: this.suelo,
+      laboresCultivo: this.laboresGuardadas || [], 
+      evaluacionesCosecha: this.evaluacionesCosecha || [],
+      cierreVisita: this.cierreVisita || {},
+      visitaInfo: this.visitaInfo,
+      criteriosConfig: this.criteriosConfig,
+      headerImagePath: '/images/header.png',
+      footerImagePath: '/images/footer.png'
+    });
+     this.completarProgresoPDF();
+    console.log('✅ ¡generarResumenPDF finalizó su ejecución con éxito!');
+
+  } catch (error) {
+    console.error('❌ SE DETECTÓ UN ERROR EN EL FLUJO DEL PDF:');
+    console.error(error.message);
+    console.error(error.stack);
+    alert('Error crítico al generar el PDF: ' + error.message);
+  }
+},
+
+ async generarPDFPalmicultor() {
+  try {
+    console.log('--- 🛡️ INICIANDO FLUJO GENERAR PDF Palmicultor  ---');
+    this.iniciarProgresoPDF();
+
+    // 1. Verificar datos mínimos antes de continuar
+    if (!this.visitaInfo || !this.visitaInfo.proveedor || !this.visitaInfo.plantacion) {
+      console.warn('⚠️ Información de visita incompleta, forzando carga...');
+      await this.loadAllData();
+    }
+    
+    // 2. Auditoría rigurosa de lo que se va a enviar
+    console.log('📦 DATOS LISTOS PARA ENVIAR:', {
+      lotesCount: this.lotesData?.length || 0, // <-- AGREGAR ESTO
+      areasCount: this.areas?.length,
+      fertilizacionesCount: this.fertilizaciones?.length,
+      polinizacionesCount: this.polinizaciones?.length,
+      laboresCount: this.laboresGuardadas?.length,
+      tieneSanidad: !!this.sanidad,
+      tieneSuelo: !!this.suelo,
+      tieneCierre: !!this.cierreVisita,
+      imagenesCierreCount: this.cierreVisita?.imagenes?.length || 0
+    });
+
+    // 3. Verificar datos de lotes
+    console.log('🔍 Verificando lotesData:', this.lotesData);
+    
+    // Obtener datos del lote
+    const loteData = this.getLoteData();
+    console.log('📦 Datos del lote para PDF:', loteData);
+
+    // 4. Ejecución protegida
+    await generarResumenPDFPalmicultor({
+      lotes: this.lotesData || [], // <-- Asegurar que siempre sea un array
+      areas: this.areas || [],
+      fertilizaciones: this.fertilizaciones || [],
+      polinizaciones: this.polinizaciones || [],
+      sanidad: this.sanidad,
+      suelo: this.suelo,
+      laboresCultivo: this.laboresGuardadas || [], 
+      evaluacionesCosecha: this.evaluacionesCosecha || [],
+      cierreVisita: this.cierreVisita || {},
+      visitaInfo: this.visitaInfo,
+      criteriosConfig: this.criteriosConfig,
+      headerImagePath: '/images/header.png',
+      footerImagePath: '/images/footer.png'
+    });
+     this.completarProgresoPDF();
+    console.log('✅ ¡generarResumenPDF finalizó su ejecución con éxito!');
+
+  } catch (error) {
+    console.error('❌ SE DETECTÓ UN ERROR EN EL FLUJO DEL PDF:');
+    console.error(error.message);
+    console.error(error.stack);
+    alert('Error crítico al generar el PDF: ' + error.message);
+  }
 },
 
     descargarExcel() {
@@ -1070,41 +1496,55 @@ export default {
         cierreVisita: this.cierreVisita,
       })
     },
-    async sincronizarTodo() {
-          if (!this.isOnline) {
-            alert('No hay conexión a internet. Por favor, conéctate para sincronizar los datos.');
-            return;
-          }
+async sincronizarTodo() {
+    if (!this.isOnline) {
+        alert('No hay conexión a internet. Por favor, conéctate para sincronizar los datos.');
+        return;
+    }
 
-          this.mostrar = true;
-          this.completo = false;
+    this.mostrar = true;
+    this.completo = false;
 
+    try {
+        const resultado = await sincronizarDatosOffline();
+        
+        console.log('📊 Resultado de sincronización:', resultado);
 
-          try {
-            // 🔹 Primero sincronizas todo
-            await sincronizarDatosOffline();
-
-            // 🔹 Luego actualizas el estado de la visita a "finalizado"
-            const visitaId = this.visita_id; // <-- asegúrate de tener este valor en tu componente
-            await fetch(`/visitas/${visitaId}/update-status`, {
-              method: 'PUT',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-              }
+        if (resultado.errores && resultado.errores.length > 0) {
+            console.warn('⚠️ Errores:', resultado.errores);
+            
+            // Mostrar errores detallados
+            let mensajeErrores = `⚠️ Sincronización parcial.\n\n`;
+            mensajeErrores += `✅ ${resultado.totalSincronizados} registros sincronizados.\n`;
+            mensajeErrores += `❌ ${resultado.errores.length} errores:\n\n`;
+            
+            resultado.errores.forEach((err, i) => {
+                mensajeErrores += `${i+1}. ${err.storeName}: ${err.error}\n`;
             });
-            this.completo = true;
-
-
-            alert("✅ Sincronización completa y estado de la visita actualizado.");
-          } catch (error) {
-            console.error('Error general al iniciar la sincronización:', error);
+            
+            alert(mensajeErrores);
+            this.completo = false;
             this.mostrar = false;
-          } finally {
-            if (modalInstance) modalInstance.close();
+            // ❌ NO REDIRECCIONAR
+            return;
+        }
 
-          }
-        },
+        this.completo = true;
+        alert(`✅ ¡Sincronización completa! ${resultado.totalSincronizados} registros sincronizados.`);
+
+        // ✅ REDIRECCIONAR SOLO SI TODO SALE BIEN - con botón de confirmación
+        const confirmar = confirm('Sincronización exitosa. ¿Quieres ir al inicio?');
+        if (confirmar) {
+            window.location.href = '/dashboard';
+        }
+
+    } catch (error) {
+        console.error('❌ Error:', error);
+        this.mostrar = false;
+        alert('❌ Error al sincronizar: ' + error.message);
+        // ❌ NO REDIRECCIONAR
+    }
+},
 
     
     /**
@@ -1294,5 +1734,230 @@ export default {
   width: 350px;
   text-align: center;
 }
+.info-card{
 
+    background:#f8f9fa;
+
+    border-left:5px solid #198754;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    height:100%;
+
+    transition:.3s;
+
+}
+
+.info-card:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:0 4px 15px rgba(0,0,0,.1);
+
+}
+
+.info-card small{
+
+    color:#6c757d;
+
+    font-weight:600;
+
+    display:block;
+
+    margin-bottom:5px;
+
+}
+
+.info-card h6{
+
+    margin:0;
+
+    font-size:17px;
+
+    font-weight:bold;
+
+    color:#198754;
+
+}
+
+.estado-card{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+.info-box-general {
+  background: #f8f9fa;
+  padding: 10px 15px;
+  border-radius: 8px;
+  border-left: 4px solid #28a745;
+}
+
+.info-box-general label {
+  display: block;
+  font-size: 12px;
+  color: #6c757d;
+  margin-bottom: 3px;
+}
+
+.info-box-general .info-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2d3748;
+}
+/* =============================================
+   MODAL DE CARGA PARA PDF
+============================================= */
+.modal-carga-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeInOverlay 0.3s ease;
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-carga-content {
+  background: linear-gradient(145deg, #ffffff, #f5f5f5);
+  border-radius: 20px;
+  padding: 40px 50px;
+  max-width: 420px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUpModal 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.modal-carga-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #2e7d32, #4caf50, #81c784);
+  animation: shimmerBar 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmerBar {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes slideUpModal {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-carga-icon {
+  margin-bottom: 20px;
+}
+
+.modal-carga-title {
+  color: #1a4a2a;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.modal-carga-text {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+/* Barra de progreso */
+.progress-bar-container {
+  width: 100%;
+  height: 8px;
+  background: #e8f5e9;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #2e7d32, #4caf50);
+  border-radius: 10px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+.modal-carga-progreso {
+  color: #2e7d32;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* Spinner */
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e8f5e9;
+  border-top-color: #2e7d32;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.modal-carga-subtext {
+  color: #81c784;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+
+.modal-carga-subtext i {
+  margin-right: 6px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .modal-carga-content {
+    padding: 30px 25px;
+  }
+  
+  .modal-carga-title {
+    font-size: 18px;
+  }
+  
+  .modal-carga-text {
+    font-size: 13px;
+  }
+}
 </style>

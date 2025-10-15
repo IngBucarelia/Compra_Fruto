@@ -2,199 +2,212 @@
 
 @section('content')
 <style>
-    body{
-        background-image: url('{{ asset('images/fondo_agronomico.png') }}'); 
+    /* PALETA INSTITUCIONAL AGRONÓMICA */
+    :root {
+        --agro-primary: #5e8050;
+        --agro-dark: #1d4119;
+        --agro-bg: #f8faf9;
+        --text-dark: #2c3e50;
+        --text-light: #7f8c8d;
+        --white: #ffffff;
     }
-   
+
+    body {
+        background-color: var(--agro-bg);
+        background-image: linear-gradient(rgba(248, 250, 249, 0.9), rgba(248, 250, 249, 0.9)), url('{{ asset('images/fondo_agronomico.png') }}');
+        background-size: cover;
+        background-attachment: fixed;
+    }
+
     .dashboard-container {
-        width: 90%;
-        background-color: #909176be; /* Color de fondo del contenedor principal */
-        border-radius: 20px;
-        padding: 20px; /* Añadido padding para espacio interno */
-        margin-top: -30px; /* Espacio superior */
-        margin-bottom: 20px; /* Espacio inferior */
+        max-width: 1200px; /* Ancho ideal para albergar las 3 columnas cómodamente */
+        margin: 50px auto;
+        padding: 0 20px;
     }
 
-    .dashboard-content {
-        width: 100%; /* Ocupa todo el ancho disponible dentro del container */
-    }
-
+    /* CARDS Y CONTENEDORES */
     .dashboard-card {
-        background: rgba(129, 165, 114, 0.614);
-        border: none;
-        border-radius: 10px;
-        transition: 0.3s;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        text-align: center;
-        margin-bottom: 20px; /* Espacio entre cards */
-        height: 100%; /* Asegura que las tarjetas tengan la misma altura en una fila */
-        display: flex; /* Para centrar contenido verticalmente si es necesario */
+        background: var(--white);
+        border: 1px solid #e1e8e1;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        height: 100%;
+        display: flex;
         flex-direction: column;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+
+    /* Card informativa del Título (No interactiva como botón de enlace) */
+    .title-card {
+        background: linear-gradient(135deg, var(--white) 0%, #f4f7f4 100%);
+        border-left: 5px solid var(--agro-primary);
+        padding: 30px 20px;
         justify-content: center;
         align-items: center;
     }
 
-    .dashboard-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    .dashboard-card-link:hover .dashboard-card {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(29, 65, 25, 0.12);
+        border-color: var(--agro-primary);
     }
 
-    .dashboard-icon {
-        font-size: 3em;
-        margin-bottom: 10px;
+    .card-img-container {
+        width: 100%;
+        height: 120px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .card-img-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .dashboard-card-link:hover .card-img-container img {
+        transform: scale(1.1);
+    }
+
+    .card-body-content {
+        padding: 20px;
+        text-align: center;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .dashboard-title-main {
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        font-weight: 700;
+        font-size: 26px;
+        color: var(--agro-dark);
+        margin-bottom: 12px;
     }
 
     .dashboard-title {
-        font-size: 1.2em;
-        font-weight: bold;
-        color: #333;
-        margin-top: 10px; /* Espacio entre imagen y título */
+        font-size: 19px;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 10px;
     }
 
-    .dashboard-link {
-        text-decoration: none;
-        color: inherit;
-        display: block; /* Para que el enlace ocupe todo el espacio de la columna */
-        height: 100%; /* Asegura que el enlace ocupe toda la altura de la tarjeta */
+    .user-badge {
+        display: inline-block;
+        background: var(--agro-primary);
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-top: 15px;
     }
 
-    .dashboard-header {
-        font-size: 1.8em;
-        font-weight: bold;
-        margin-bottom: 30px;
-        text-align: center;
-        color: #2c3e50;
-        width: 100%;
-    }
-
-    .dashboard-card img.logo {
-        max-width: 200px; /* Tamaño fijo para los logos */
-        height: 200px;
-        object-fit: cover; /* Asegura que la imagen se vea bien */
-    }
+    /* BOTÓN PROFESIONAL */
     .button-33 {
-  background-color: #073c1a;
-  border-radius: 100px;
-  box-shadow: rgba(44, 187, 99, .2) 0 -25px 18px -14px inset,rgba(44, 187, 99, .15) 0 1px 2px,rgba(44, 187, 99, .15) 0 2px 4px,rgba(44, 187, 99, .15) 0 4px 8px,rgba(44, 187, 99, .15) 0 8px 16px,rgba(44, 187, 99, .15) 0 16px 32px;
-  color: rgb(241, 243, 241);
-  cursor: pointer;
-  display: inline-block;
-  font-family: CerebriSans-Regular,-apple-system,system-ui,Roboto,sans-serif;
-  padding: 7px 20px;
-  text-align: center;
-  text-decoration: none;
-  transition: all 250ms;
-  border: 0;
-  font-size: 16px;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-}
-
-.button-33:hover {
-  box-shadow: rgba(44,187,99,.35) 0 -25px 18px -14px inset,rgba(44,187,99,.25) 0 1px 2px,rgba(44,187,99,.25) 0 2px 4px,rgba(44,187,99,.25) 0 4px 8px,rgba(44,187,99,.25) 0 8px 16px,rgba(44,187,99,.25) 0 16px 32px;
-  transform: scale(1.05) rotate(-1deg);
-}
-.dashboard-header{
-    text-align: center; 
-font-family: Arial Black; 
-font-weight: bold; 
-font-size: 30px; 
-color: #fdffe5; 
-text-shadow: -1px 0 #000, 0 1px #000, 1px 0 #000, 0 -1px #000;
-}
-.dashboard-title{
-    text-align: center; 
-font-family: Arial Black; 
-font-weight: bold; 
-font-size: 20px; 
-color: #fdffe5; 
-text-shadow: -1px 0 #000, 0 1px #000, 1px 0 #000, 0 -1px #000;
-}
-
-    /* Media query para pantallas pequeñas (móviles) */
-    @media (max-width: 767.98px) { /* Bootstrap's 'sm' breakpoint is 576px, 'md' is 768px */
-        .dashboard-container {
-            margin-left: 0; /* Eliminar margen negativo en móvil */
-            width: 100%;
-            padding: 15px;
-            margin-left: -30px
- /* Ajustar padding para pantallas pequeñas */
-        }
-        .dashboard-card {
-            margin-bottom: 15px; /* Espacio entre tarjetas en móvil */
-        }
-
-         .container {
-        margin-left: -70px;
-        width: 125%;
-    
-
-    }
-
-        .dashboard-content {
-            max-width: 100%;
-        }
-        .dashboard-card {
-            margin-bottom: 15px;
-        }
-
-        .card{
+        background-color: var(--agro-primary);
+        color: var(--white);
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        border: none;
         width: 100%;
-    }
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(94, 128, 80, 0.2);
     }
 
+    .dashboard-card-link:hover .button-33 {
+        background-color: var(--agro-dark);
+        box-shadow: 0 6px 15px rgba(29, 65, 25, 0.3);
+    }
+
+    .dashboard-card-link {
+        text-decoration: none !important;
+        color: inherit;
+    }
 </style>
 
-<div class="container dashboard-container">
-    <div class="dashboard-content">
-        <div class="dashboard-header" style="color: #1d4119">
-            Area de visitas Componente Agronomico<br> En Sesion :  {{ auth()->user()->name }}
+<div class="dashboard-container" style="width: 80%;margin-left:1px !important">
+    {{-- d-md-flex y align-items-stretch obligan a que las 3 tarjetas tengan exactamente el mismo alto horizontalmente --}}
+    <div class="row justify-content-center d-md-flex align-items-stretch">
+        
+        {{-- RECUADRO 1: TODO LO DEL TÍTULO Y SESIÓN --}}
+        <div class="col-12 col-md-4 mb-4">
+            <div class="dashboard-card title-card text-center">
+                <i class="fas fa-seedling fa-3x mb-3" style="color: var(--agro-primary);"></i>
+                <h2 class="dashboard-title-main">Componente Agronómico</h2>
+                <p class="text-muted" style="font-size: 15px;">Gestión técnica de visitas y seguimiento de campo</p>
+                <div>
+                    <span class="user-badge">
+                        <i class="fas fa-user-circle me-1"></i> Sesión: {{ auth()->user()->name }}
+                    </span>
+                </div>
+            </div>
         </div>
 
-        {{-- ✅ CAMBIO CLAVE: Usamos un row de Bootstrap para la cuadrícula --}}
-        <div class="row">
-            {{-- Cada elemento se envuelve en una columna --}}
-            {{-- col-12: Ocupa todo el ancho en pantallas extra-pequeñas y pequeñas (móvil) --}}
-            {{-- col-md-6: Ocupa la mitad del ancho en pantallas medianas y grandes (2 columnas) --}}
-
-            <div class="col-12 col-md-6 mb-4"> {{-- mb-4 añade margen inferior entre filas --}}
-                <a href="{{ route('dashboard.visitas.agro') }}" class="dashboard-link">
-                    <div class="dashboard-card p-4">
-                        <div class="dashboard-title">Dashboard Visitas</div><br>
-                        <img class="logo" src="{{ asset('images/visitas.webp') }}" style="border-radius: 30px" alt="Listado de Visitas"><br>
-                        <!-- HTML !-->
-                    <button class="button-33" role="button">Ir a Visitas</button>
+        {{-- RECUADRO 2: PANEL DE VISITAS --}}
+        <div class="col-12 col-md-4 mb-4">
+            <a href="{{ route('dashboard.visitas.agro') }}" class="dashboard-card-link d-block h-100">
+                <div class="dashboard-card">
+                    <div class="card-img-container">
+                        <img src="{{ asset('images/visitas.webp') }}" alt="Gestión de Visitas">
                     </div>
-                    
-                </a>
-            </div>
-
-            
-
-            <div class="col-12 col-md-6 mb-4">
-                <a href="{{ route('planificaciones.calendario') }}" class="dashboard-link">
-                    <div class="dashboard-card p-4">
-                        <div class="dashboard-title">Calendario de Visitas</div><br>
-                        <img class="logo" src="{{ asset('images/calendario.webp') }}" style="border-radius: 30px" alt="Calendario de Visitas">
-                        <br><button class="button-33" role="button">Ir a Calendario</button>
+                    <div class="card-body-content">
+                        <div>
+                            <div class="dashboard-title">Panel de Visitas</div>
+                            <p class="text-muted small mb-4">Registro, consulta y gestión de visitas técnicas realizadas.</p>
+                        </div>
+                        <button class="button-33">Acceder al Módulo</button>
                     </div>
-                </a>
-            </div>
-            
-            <div class="col-12 mt-4 d-md-none">
-                <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="dashboard-link">
-                    <div class="dashboard-card p-4 text-center">
-                        <div class="dashboard-title">🚪 Cerrar Sesión</div>
-                        <p class="mt-2 mb-0">Cerrar la sesión actual</p>
-                    </div>
-                </a>
-            </div>
-            
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                @csrf
-            </form>
+                </div>
+            </a>
         </div>
+
+        {{-- RECUADRO 3: CALENDARIO DE CAMPO --}}
+        <div class="col-12 col-md-4 mb-4">
+            <a href="{{ route('planificaciones.calendario') }}" class="dashboard-card-link d-block h-100">
+                <div class="dashboard-card">
+                    <div class="card-img-container">
+                        <img src="{{ asset('images/calendario.webp') }}" alt="Calendario Agronómico">
+                    </div>
+                    <div class="card-body-content">
+                        <div>
+                            <div class="dashboard-title">Calendario de Campo</div>
+                            <p class="text-muted small mb-4">Cronograma detallado y planificación de actividades futuras.</p>
+                        </div>
+                        <button class="button-33">Ver Calendario</button>
+                    </div>
+                </div>
+            </a>
+        </div>
+
     </div>
+
+    {{-- BOTÓN DE RETORNO AL FINAL --}}
+    <div class="text-center mt-4" style="margin-top: -15px !important;">
+        <a href="{{ url()->previous() }}" class="text-decoration-none text-muted small">
+            <i class="fas fa-arrow-left me-1"></i> Volver al Menú Principal
+        </a>
+    </div>
+
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
 </div>
+<style>
+    @media (max-width: 768px) {
+        .dashboard-header {
+            text-align: center;
+        }
+        .dashboard-container {
+            margin-top: 10px;
+            width: 400px !important;
+            margin-left: -60px !important;
+        }
+    }
+</style>
 @endsection

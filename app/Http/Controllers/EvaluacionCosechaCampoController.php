@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Log;
 
 use App\Models\EvaluacionCosechaCampo;
+use App\Models\Lote;
 use App\Models\Visita;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,100 +14,133 @@ use Illuminate\Support\Facades\Validator;
 
 class EvaluacionCosechaCampoController extends Controller
 {
-   public function create(Request $request)
+   public function create(Request $request, int $visita_id)
     {
-        $visita = Visita::with([
-            'areas',
-            'fertilizaciones.detalles',
-            'polinizaciones',
-            'sanidad',
-            'suelo',
-            'laboresCultivo',
-            'evaluacionCosechaCampo' // ✅ Ahora cargará una colección de EvaluacionCosechaCampo
-        ])->findOrFail($request->query('visita_id'));
-
-        return view('evaluacion_cosecha.create', compact('visita'));
+         $visita = Visita::with([
+        'proveedor',
+        'plantacion',
+        'areas',
+        'fertilizaciones.detalles',
+        'polinizaciones',
+        'sanidades',
+        'suelo',
+        'laboresCultivo.detalles' // 🔥 CORRECCIÓN: Cargar los detalles de los checkboxes
+    ])->findOrFail($visita_id);
+    
+    $lote_id = $request->query('lote_id'); 
+    $lote = Lote::findOrFail($lote_id);
+        return view('evaluacion_cosecha.create', compact('visita','lote'));
     }
 
-    public function store(Request $request)
-    {
-        // Validar el visita_id principal
-        $request->validate([
-            'visita_id' => 'required|exists:visitas,id',
-        ]);
+   public function store(Request $request)
+{
+    // 1. Validar las variables estructurales del flujo
+    $request->validate([
+        'visita_id' => 'required|exists:visitas,id',
+        'lote_id'   => 'required|exists:lotes,id',
+    ]);
 
-        $visitaId = $request->input('visita_id');
+    $visitaId = $request->input('visita_id');
+    $loteId   = $request->input('lote_id');
 
-        // Validar cada entrada de evaluación dinámica
-        $evaluacionesData = $request->validate([
-            'evaluaciones' => 'required|array', // Espera un array de bloques de evaluaciones
-            'evaluaciones.*.variedad_fruto' => 'required|string|in:guinense,hibrido',
-            'evaluaciones.*.cantidad_racimos' => 'required|integer|min:0',
-            'evaluaciones.*.verde' => 'nullable|integer|min:0|max:100',
-            'evaluaciones.*.maduro' => 'nullable|integer|min:0|max:100',
-            'evaluaciones.*.sobremaduro' => 'nullable|integer|min:0|max:100',
-            'evaluaciones.*.pedunculo' => 'nullable|integer|min:0|max:100',
-            'evaluaciones.*.conformacion' => 'nullable|string|max:255', // ✅ NUEVO CAMPO: Conformación
-            'evaluaciones.*.observaciones' => 'nullable|string|max:1000',
-        ]);
+    // 2. Validar los campos del arreglo dinámico
+    $data = $request->validate([
+        'evaluaciones'                      => 'required|array|min:1',
+        'evaluaciones.*.variedad_fruto'     => 'required|string|in:guinense,hibrido',
+        'evaluaciones.*.cantidad_racimos'   => 'required|integer|min:0',
+        'evaluaciones.*.verde'              => 'required|numeric|min:0|max:100',
+        'evaluaciones.*.maduro'             => 'required|numeric|min:0|max:100',
+        'evaluaciones.*.sobremaduro'        => 'required|numeric|min:0|max:100',
+        'evaluaciones.*.pedunculo'          => 'required|numeric|min:0|max:100', // Independiente (0-100)
+        'evaluaciones.*.conformacion'       => 'nullable|string|max:255', 
+        'evaluaciones.*.observaciones'      => 'nullable|string|max:1000',
+    ]);
 
-        DB::beginTransaction();
-        try {
-            // ✅ CAMBIO CLAVE: Eliminar todos los registros de evaluaciones existentes para esta visita
-            EvaluacionCosechaCampo::where('visita_id', $visitaId)->delete();
-
-            // ✅ CAMBIO CLAVE: Crear un nuevo registro de EvaluacionCosechaCampo para cada bloque de formulario
-            foreach ($evaluacionesData['evaluaciones'] as $evaluacionEntry) {
-                // Si 'conformacion' no se envió (porque no era 'hibrido'), asegúrate de que sea null
-                if (!isset($evaluacionEntry['conformacion'])) {
-                    $evaluacionEntry['conformacion'] = null;
-                }
-                EvaluacionCosechaCampo::create(array_merge($evaluacionEntry, ['visita_id' => $visitaId]));
-            }
-
-            // Actualizar el estado de la visita principal si es necesario
-            $visita = Visita::find($visitaId);
-            if ($visita && $visita->estado === 'pendiente') {
-                $visita->estado = 'en_ejecucion';
-                $visita->save();
-            }
-
-            DB::commit();
-
-            return redirect()->route('cierre-visitas.create', $visitaId)
-                ->with('success', '✅ Registros de evaluación de cosecha guardados correctamente.');
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            DB::rollBack();
-            Log::error("Error de validación al guardar evaluación de cosecha: " . $e->getMessage(), ['errors' => $e->errors(), 'request' => $request->all()]);
-            return redirect()->back()->with('error', 'Ocurrió un error de validación al guardar la evaluación de cosecha: ' . $e->getMessage())->withInput();
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error("Error inesperado al guardar evaluación de cosecha: " . $e->getMessage(), ['trace' => $e->getTraceAsString(), 'request' => $request->all()]);
-            return redirect()->back()->with('error', 'Ocurrió un error interno del servidor al guardar la evaluación de cosecha: ' . $e->getMessage())->withInput();
+    // 3. Validación de Negocio: Solo Verde + Maduro + Sobremaduro deben sumar 100%
+    foreach ($request->input('evaluaciones', []) as $index => $eval) {
+        $sumaMadurez = (float)($eval['verde'] ?? 0) + 
+                       (float)($eval['maduro'] ?? 0) + 
+                       (float)($eval['sobremaduro'] ?? 0);
+                
+        // Tolerancia por decimales en JS (ej: 99.9% o 100.1%)
+        if (abs($sumaMadurez - 100) > 0.1) {
+            return redirect()->back()
+                ->withErrors([
+                    "evaluaciones.{$index}.verde" => "En el bloque " . ($index + 1) . ", la suma de Verde + Maduro + Sobremaduro debe ser exactamente 100%. (Suma actual: {$sumaMadurez}%). El pedúnculo no se incluye en esta suma."
+                ])
+                ->withInput();
         }
     }
 
-    // El método edit ahora cargará un registro específico de EvaluacionCosechaCampo por su ID
-    public function edit(int $evaluacion) // ✅ CAMBIO: Ahora recibe el ID del registro de evaluación
-    {
-        $evaluacionCosecha = EvaluacionCosechaCampo::with('visita')->findOrFail($evaluacion); // Cargar el registro específico
-        $visita = $evaluacionCosecha->visita; // Obtener la visita asociada
+    DB::beginTransaction();
+    try {
+        // Limpiar registros viejos de este lote en esta visita para evitar duplicados
+        \App\Models\EvaluacionCosechaCampo::where('visita_id', $visitaId)
+            ->where('lote_id', $loteId)
+            ->delete();
 
-        // Para el formulario de edición, necesitamos cargar todos los datos de la visita para los acordeones
-        $visita = Visita::with([
-            'areas',
-            'fertilizaciones.detalles',
-            'polinizaciones',
-            'sanidad',
-            'suelo',
-            'laboresCultivo',
-            'evaluacionCosechaCampo' // Cargar todas las evaluaciones para mostrar en la sección de "registradas"
-        ])->findOrFail($visita->id);
+        // 4. Guardar los bloques en la base de datos
+        foreach ($data['evaluaciones'] as $item) {
+            
+            // Si es guinense, ignoramos la conformación
+            $conformacionFinal = ($item['variedad_fruto'] === 'hibrido') ? $item['conformacion'] : null;
 
-        // Pasar tanto la visita como el registro de evaluación específico a la vista de edición
-        return view('evaluacion_cosecha.edit', compact('visita', 'evaluacionCosecha'));
+            \App\Models\EvaluacionCosechaCampo::create([
+                'visita_id'        => $visitaId,
+                'lote_id'          => $loteId,
+                'variedad_fruto'   => $item['variedad_fruto'],
+                'cantidad_racimos' => $item['cantidad_racimos'],
+                'verde'            => $item['verde'],
+                'maduro'           => $item['maduro'],
+                'sobremaduro'      => $item['sobremaduro'],
+                'pedunculo'        => $item['pedunculo'], // Se guarda su valor independiente
+                'conformacion'     => $conformacionFinal,
+                'observaciones'    => $item['observaciones'] ?? null,
+            ]);
+        }
+
+        // 5. Actualizar estado de la visita si aplica
+        $visita = \App\Models\Visita::find($visitaId);
+        if ($visita && $visita->estado === 'pendiente') {
+            $visita->estado = 'en_ejecucion';
+            $visita->save();
+        }
+
+        DB::commit();
+
+       return redirect()->route('cierre-visitas.create', [
+            'visita_id' => $visitaId, // 👈 Usamos la variable limpia que declaraste al inicio del método
+            'lote_id'   => $loteId    // 👈 Usamos la variable limpia que declaraste al inicio del método
+        ])->with('success', '✅ Evaluación registrada exitosamente. Continúa con el Cierre de La Visita.');
+    } catch (\Exception $e) {
+        DB::rollBack();
+        \Log::error("Error crítico guardando Evaluación de Cosecha: " . $e->getMessage());
+        return redirect()->back()
+            ->with('error', 'Error interno al procesar el formulario: ' . $e->getMessage())
+            ->withInput();
     }
+}
+    // El método edit ahora cargará un registro específico de EvaluacionCosechaCampo por su ID
+   public function edit(int $evaluacion)
+{
+    $evaluacionCosecha = EvaluacionCosechaCampo::with('visita')->findOrFail($evaluacion);
+
+    $visita = Visita::with([
+        'areas',
+        'fertilizaciones.detalles',
+        'polinizaciones',
+        'sanidades',
+        'suelo',
+        'laboresCultivo',
+        'evaluacionCosechaCampo'
+    ])->findOrFail($evaluacionCosecha->visita_id);
+
+    return view('evaluacion_cosecha.edit', [
+        'visita'     => $visita,
+        'evaluacion' => $evaluacionCosecha, // ✅ OBJETO, no int
+    ]);
+}
+
 
     public function update(Request $request, int $evaluacion) // ✅ CAMBIO: Recibe el ID del registro
     {
@@ -167,107 +201,104 @@ class EvaluacionCosechaCampoController extends Controller
         }
     }
 
-       public function syncOffline(Request $request)
-        {
-            $data = $request->json()->all();
-            
-            Log::info('Datos recibidos para evaluacion_cosecha:', [
-                'raw_data' => $request->getContent(), 
-                'parsed_data' => $data
+     public function syncOffline(Request $request)
+{
+    $data = $request->json()->all();
+    Log::info('📥 Datos recibidos para sincronizar evaluaciones:', $data);
+
+    if (!is_array($data)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Formato inválido. Se esperaba un array de evaluaciones.'
+        ], 422);
+    }
+
+    DB::beginTransaction();
+    try {
+        $sincronizados = 0;
+        $errores = [];
+
+        foreach ($data as $index => $evaluacionData) {
+            if (!is_array($evaluacionData)) {
+                $errores[] = ['index' => $index, 'error' => 'El registro no es un array válido'];
+                continue;
+            }
+
+            $validator = Validator::make($evaluacionData, [
+                'visita_id' => 'required|integer|exists:visitas,id',
+                'lote_id' => 'nullable|integer|exists:lotes,id', // 🔥 Agregar lote_id
+                'indexeddb_id' => 'required|string',
+                'variedad_fruto' => 'required|string|in:guinense,hibrido',
+                'cantidad_racimos' => 'required|integer|min:0',
+                'verde' => 'nullable|integer|min:0|max:100',
+                'maduro' => 'nullable|integer|min:0|max:100',
+                'sobremaduro' => 'nullable|integer|min:0|max:100',
+                'pedunculo' => 'nullable|integer|min:0|max:100',
+                'conformacion' => 'nullable|string|max:255',
+                'observaciones' => 'nullable|string|max:1000'
             ]);
 
-            // Validar que sea un array
-            if (!is_array($data)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Formato inválido. Se esperaba un array de evaluaciones.'
-                ], 422);
+            if ($validator->fails()) {
+                $errores[] = [
+                    'index' => $index,
+                    'error' => 'Error de validación',
+                    'errors' => $validator->errors()->all()
+                ];
+                continue;
             }
 
-            DB::beginTransaction();
-            try {
-                $sincronizados = 0;
-                $errores = [];
+            $validated = $validator->validated();
 
-                foreach ($data as $index => $evaluacion) {
-                    // Validar estructura básica
-                    if (!is_array($evaluacion)) {
-                        $errores[] = [
-                            'index' => $index,
-                            'error' => 'El registro no es un array válido'
-                        ];
-                        continue;
-                    }
+            // 🔥 Cambiar $eval por $evaluacion
+            $evaluacion = EvaluacionCosechaCampo::where('indexeddb_id', $validated['indexeddb_id'])
+                                                ->orWhere('visita_id', $validated['visita_id'])
+                                                ->first();
 
-                    // Validar campos requeridos
-                    $validator = Validator::make($evaluacion, [
-                        'visita_id' => 'required|exists:visitas,id',
-                        'indexeddb_id' => 'required|string',
-                        'variedad_fruto' => 'required|in:guinense,hibrido',
-                        'cantidad_racimos' => 'required|integer|min:0',
-                        'verde' => 'nullable|integer|min:0|max:100',
-                        'maduro' => 'nullable|integer|min:0|max:100',
-                        'sobremaduro' => 'nullable|integer|min:0|max:100',
-                        'pedunculo' => 'nullable|integer|min:0|max:100',
-                        'conformacion' => 'nullable|string|max:255',
-                        'observaciones' => 'nullable|string|max:1000'
-                    ]);
-
-                    if ($validator->fails()) {
-                        $errores[] = [
-                            'index' => $index,
-                            'error' => 'Error de validación',
-                            'errors' => $validator->errors()->all()
-                        ];
-                        continue;
-                    }
-
-                    // Preparar datos para guardar
-                    $evaluacionData = [
-                        'visita_id' => $evaluacion['visita_id'],
-                        'indexeddb_id' => $evaluacion['indexeddb_id'],
-                        'variedad_fruto' => $evaluacion['variedad_fruto'],
-                        'cantidad_racimos' => $evaluacion['cantidad_racimos'],
-                        'verde' => $evaluacion['verde'] ?? null,
-                        'maduro' => $evaluacion['maduro'] ?? null,
-                        'sobremaduro' => $evaluacion['sobremaduro'] ?? null,
-                        'pedunculo' => $evaluacion['pedunculo'] ?? null,
-                        'conformacion' => $evaluacion['variedad_fruto'] === 'hibrido' ? ($evaluacion['conformacion'] ?? null) : null,
-                        'observaciones' => $evaluacion['observaciones'] ?? null,
-                        'created_at' => $evaluacion['created_at'] ?? now(),
-                        'updated_at' => $evaluacion['updated_at'] ?? now()
-                    ];
-
-                    // Guardar o actualizar
-                    EvaluacionCosechaCampo::updateOrCreate(
-                        ['indexeddb_id' => $evaluacion['indexeddb_id']],
-                        $evaluacionData
-                    );
-                    
-                    $sincronizados++;
-                }
-
-                DB::commit();
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Sincronización completada',
-                    'sincronizados' => $sincronizados,
-                    'errores' => $errores
-                ]);
-
-            } catch (\Exception $e) {
-                DB::rollBack();
-                Log::error("Error sincronizando evaluaciones: " . $e->getMessage(), [
-                    'trace' => $e->getTraceAsString()
-                ]);
-                
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error al sincronizar evaluaciones',
-                    'error' => $e->getMessage()
-                ], 500);
+            if (!$evaluacion) {
+                $evaluacion = new EvaluacionCosechaCampo();
+                $evaluacion->indexeddb_id = $validated['indexeddb_id'];
+                $evaluacion->visita_id = $validated['visita_id'];
+                $evaluacion->lote_id = $validated['lote_id'] ?? null;
+                Log::info('✅ Nueva evaluación creada', ['indexeddb_id' => $validated['indexeddb_id']]);
+            } else {
+                Log::info('🔄 Actualizando evaluación existente', ['id' => $evaluacion->id]);
             }
+
+            $evaluacion->variedad_fruto = $validated['variedad_fruto'];
+            $evaluacion->cantidad_racimos = $validated['cantidad_racimos'];
+            $evaluacion->verde = $validated['verde'] ?? null;
+            $evaluacion->maduro = $validated['maduro'] ?? null;
+            $evaluacion->sobremaduro = $validated['sobremaduro'] ?? null;
+            $evaluacion->pedunculo = $validated['pedunculo'] ?? null;
+            $evaluacion->conformacion = ($validated['variedad_fruto'] === 'hibrido') ? ($validated['conformacion'] ?? null) : null;
+            $evaluacion->observaciones = $validated['observaciones'] ?? null;
+            $evaluacion->save();
+
+            $sincronizados++;
         }
+
+        DB::commit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Sincronización completada',
+            'sincronizados' => $sincronizados,
+            'errores' => $errores
+        ]);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        Log::error("❌ Error sincronizando evaluaciones: " . $e->getMessage(), [
+            'trace' => $e->getTraceAsString(),
+            'data' => $data
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error al sincronizar evaluaciones',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
 }
 

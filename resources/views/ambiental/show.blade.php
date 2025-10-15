@@ -130,7 +130,7 @@
             @endif
                 
             <!-- Card de Modo Offline -->
-            @if(Auth::check() && in_array(Auth::user()->rol, [1,3]))
+            @if(Auth::check() && in_array(Auth::user()->rol, [1,4]))
             <div class="card shadow mb-4">
                 <div class="card-header bg-dark text-white py-3">
                     <h5 class="mb-0">

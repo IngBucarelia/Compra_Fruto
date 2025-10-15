@@ -305,7 +305,52 @@ export async function generarResumenAmbientalPDF(payload) {
     if (residuos.observaciones) {
       y = drawTable(doc, ['Observaciones'], [[residuos.observaciones]], y)
     }
-  }
+      /* ===== IMÁGENES RESPEL ===== */
+
+      const imgWidth = 80
+      const imgHeight = 60
+      const marginX = 15
+      let imgY = y + 10
+
+      // Certificado RESPEL
+      if (residuos.imagen_certificado_respel) {
+        doc.text('Certificado RESPEL', marginX, imgY)
+        imgY += 4
+
+        doc.addImage(
+          residuos.imagen_certificado_respel,
+          'JPEG', // o 'PNG' si aplica
+          marginX,
+          imgY,
+          imgWidth,
+          imgHeight
+        )
+
+        imgY += imgHeight + 10
+      }
+
+      // Manifiesto RESPEL
+      if (residuos.imagen_manifiesto_respel) {
+        doc.text('Manifiesto RESPEL', marginX, imgY)
+        imgY += 4
+
+        doc.addImage(
+          residuos.imagen_manifiesto_respel,
+          'JPEG',
+          marginX,
+          imgY,
+          imgWidth,
+          imgHeight
+        )
+
+        imgY += imgHeight + 10
+      }
+
+      y = imgY
+
+
+      }
+  
 
   /* ================= SUSTANCIAS ================= */
 if (sustancias) {
@@ -497,20 +542,58 @@ if (sustancias) {
   /* ================= CIERRE ================= */
   if (cierreAmbiental) {
     doc.addPage()
-    y = 30
-    y = sectionTitle(doc, ' CIERRE DE VISITA AMBIENTAL', y)
+    let y = 40
 
-    y = drawTable(doc,
-      ['Fecha', 'Estado', 'Observaciones', 'Recomendaciones'],
-      [[
-        formatDate(cierreAmbiental.fecha_cierre),
-        cierreAmbiental.estado_visita,
-        cierreAmbiental.observaciones_finales ?? 'N/A',
-        cierreAmbiental.recomendaciones ?? 'N/A'
-      ]],
+    y = sectionTitle(doc, 'CIERRE DE VISITA AMBIENTAL', y)
+
+    const left = 20
+    const maxWidth = 170
+    const lineHeight = 7
+
+    // Fecha
+    doc.setFont('helvetica', 'bold')
+    doc.text('Fecha de cierre:', left, y)
+    doc.setFont('helvetica', 'normal')
+    doc.text(
+      formatDate(cierreAmbiental.fecha_cierre) || 'N/A',
+      left + 45,
       y
     )
+    y += lineHeight * 1.5
+
+    // Estado
+    doc.setFont('helvetica', 'bold')
+    doc.text('Estado de la visita:', left, y)
+    doc.setFont('helvetica', 'normal')
+    doc.text(
+      cierreAmbiental.estado_visita || 'N/A',
+      left + 45,
+      y
+    )
+    y += lineHeight * 1.5
+
+    // Observaciones
+    doc.setFont('helvetica', 'bold')
+    doc.text('Observaciones finales:', left, y)
+    y += lineHeight
+
+    doc.setFont('helvetica', 'normal')
+    const obs = cierreAmbiental.observaciones_finales || 'N/A'
+    const obsLines = doc.splitTextToSize(obs, maxWidth)
+    doc.text(obsLines, left, y)
+    y += obsLines.length * lineHeight + lineHeight
+
+    // Recomendaciones
+    doc.setFont('helvetica', 'bold')
+    doc.text('Recomendaciones:', left, y)
+    y += lineHeight
+
+    doc.setFont('helvetica', 'normal')
+    const rec = cierreAmbiental.recomendaciones || 'N/A'
+    const recLines = doc.splitTextToSize(rec, maxWidth)
+    doc.text(recLines, left, y)
   }
+
 
   /* ================= FIRMAS ================= */
   const firmas = [

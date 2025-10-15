@@ -1,6 +1,6 @@
 export async function openDB() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('visitas-db', 1)
+    const request = indexedDB.open('bucareli_compra-fruto', 2)
 
     request.onupgradeneeded = function (event) {
       const db = event.target.result;
@@ -8,6 +8,10 @@ export async function openDB() {
       // Store principal para todos los formularios
       if (!db.objectStoreNames.contains('submissions')) {
         db.createObjectStore('submissions', { keyPath: 'id', autoIncrement: true });
+      }
+
+      if (!db.objectStoreNames.contains('lotes')) {
+          db.createObjectStore('lotes', { keyPath: 'id' });
       }
       
       // Opcional: crear índices para búsquedas más eficientes
@@ -29,6 +33,7 @@ export async function openDB() {
     }
   })
 }
+
 
 export async function getFormDataByVisita(formName, visitaId) {
   const db = await openDB();
@@ -212,6 +217,9 @@ export async function saveVisitaData(visitaData) {
   });
 
   await tx.done;
+
+  window.openDB = openDB; 
+
 }
 
 

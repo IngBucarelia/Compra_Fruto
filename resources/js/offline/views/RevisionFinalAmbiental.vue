@@ -125,25 +125,70 @@
         </div>
 
         <!-- 🗑️ Residuos – Manejo -->
-        <div v-if="residuos" class="accordion-item shadow-sm mb-3">
-          <h2 class="accordion-header">
-            <button class="accordion-button fw-bold">
-              🗑️ Residuos – Manejo
-            </button>
-          </h2>
-          <div class="accordion-body">
-            <p><strong>Personas que manipulan:</strong> {{ residuos.personas_manipulan }}</p>
-            <p><strong>Capacita personal:</strong> {{ siNo(residuos.capacita_personal) }}</p>
+        <div v-if="residuos" class="card-component">
+          <div class="card-header-green">Evaluación Manejo de Residuos</div>
 
-            <div v-if="residuos.capacita_personal == 1" class="border rounded p-2 bg-light mb-2">
-              <p><strong>Personas capacitadas:</strong> {{ residuos.personas_capacitadas }}</p>
-              <p><strong>% Capacitado:</strong> {{ residuos.porcentaje_capacitadas }} %</p>
-            </div>
+          <p><strong>Personas que manipulan residuos:</strong> {{ residuos.personas_manipulan }}</p>
 
-            <div v-if="residuos.observaciones" class="obs-box">
-              {{ residuos.observaciones }}
-            </div>
+          <p><strong>Capacita al personal:</strong> {{ siNo(residuos.capacita_personal) }}</p>
+
+          <div v-if="Number(residuos.capacita_personal) === 1">
+            <p><strong>Personas capacitadas:</strong> {{ residuos.personas_capacitadas }}</p>
+            <p><strong>% Personal capacitado:</strong> {{ residuos.porcentaje_capacitadas }}%</p>
           </div>
+
+          <hr />
+
+          <p><strong>Certificado disposición final RESPEL:</strong>
+            {{ siNo(residuos.certificado_final_respel) }}
+          </p>
+
+          <div v-if="Number(residuos.certificado_final_respel) === 1">
+            <p><strong>Peso del residuo:</strong> {{ residuos.peso_respel }} kg</p>
+           <img
+              v-if="residuos.imagen_certificado_respel"
+              :src="residuos.imagen_certificado_respel"
+              class="img-preview"
+            />
+
+          </div>
+
+          <p><strong>Manifiesto transporte RESPEL:</strong>
+            {{ siNo(residuos.manifiesto_transporte_respel) }}
+          </p>
+         
+
+
+          <div v-if="Number(residuos.manifiesto_transporte_respel) === 1">
+            <img
+              v-if="residuos.imagen_manifiesto_respel"
+              :src="residuos.imagen_manifiesto_respel"
+              class="img-preview"
+            />
+
+
+          </div>
+
+          <hr />
+
+          <!-- RESTO DE PREGUNTAS -->
+          <div v-for="(label, key) in restoPreguntas" :key="key">
+            <p>
+              <strong>{{ label }}:</strong>
+              {{ siNo(residuos[key]) }}
+            </p>
+          </div>
+
+          <hr />
+
+          <div v-if="residuos.observaciones">
+            <strong>Observaciones:</strong>
+            <p class="obs-box">{{ residuos.observaciones }}</p>
+          </div>
+        </div>
+
+        <div v-else class="text-muted">
+          No hay información de residuos registrada.
         </div>
 
         <!-- 🧪 Sustancias – Manejo -->
@@ -161,7 +206,7 @@
               <img
                 :src="sustancias.poes_preview"
                 class="img-fluid rounded mt-2"
-                style="width: 20% !important;"
+                style="width: 30% !important;"
               />
             </div>
 
@@ -444,6 +489,11 @@
 import { generarResumenAmbientalPDF } from '../utils/pdfAmbientalGenerator'
 import { getFormDataByVisita, getAllDataFromStore } from '../store/indexeddb'
 import { sincronizadorAmbiental } from '../utils/sincronizadorAmbiental'
+import { ref, onMounted, computed } from 'vue'
+
+const imgCertificadoUrl = ref(null)
+const imgManifiestoUrl = ref(null)
+const residuos = ref(null)
 
 
 
@@ -465,6 +515,16 @@ export default {
       ecosistema : null,
       noDeforestacion: null,
       isOnline: navigator.onLine,
+      restoPreguntas : {
+        conoce_diferencias: '¿Conoce la diferencia entre residuo peligroso / no peligroso?',
+        puntos_ecologicos: '¿Cuenta con puntos ecológicos?',
+        entrega_transportador_aut: '¿Entrega residuos a transportador autorizado?',
+        disposicion_empresa_aut: '¿Gestiona disposición con empresa autorizada?',
+        acciones_minimizar_impacto: '¿Implementa acciones para minimizar impactos?',
+        certificado_relleno_sanitario: '¿Cuenta con certificado de relleno sanitario?',
+        residuos_aprovechables_gestion: '¿Gestiona residuos aprovechables?',
+        pesa_y_registra: '¿Pesa y registra residuos generados?'
+      },
       cierreAmbiental: null
     };
   },
@@ -590,7 +650,16 @@ export default {
       this.energia = await getFormDataByVisita('energia_uso_eficiente', this.visitaId);
       this.gobernanza = await getFormDataByVisita('gobernanza_hidrica', this.visitaId)
       this.emisiones = await getFormDataByVisita('emisiones_gei', this.visitaId);
-      this.residuos = await getFormDataByVisita('residuos_manejo', this.visitaId);
+      this.residuos = await getFormDataByVisita('residuos_manejo', this.visitaId)
+
+        if (this.residuos) {
+
+            residuos.value = this.residuos
+
+            imgCertificadoUrl.value = this.residuos.imagen_certificado_respel || null
+            imgManifiestoUrl.value = this.residuos.imagen_manifiesto_respel || null
+        
+        }
       this.sustancias = await getFormDataByVisita('sustancias_manejo', this.visitaId);
       this.vertimientos = await getFormDataByVisita('vertimientos_manejo', this.visitaId);
       this.hmp = await getFormDataByVisita('hmp_manejo', this.visitaId);
@@ -644,7 +713,7 @@ export default {
 
           try {
             // 🔹 Primero sincronizas todo
-            await sincronizadorAmbiental();
+            await sincronizadorAmbiental(this.visitaId);
 
             // 🔹 Luego actualizas el estado de la visita a "finalizado"
             const visitaId = this.visita_id; // <-- asegúrate de tener este valor en tu componente
@@ -662,10 +731,7 @@ export default {
           } catch (error) {
             console.error('Error general al iniciar la sincronización:', error);
             this.mostrar = false;
-          } finally {
-            if (modalInstance) modalInstance.close();
-
-          }
+          } 
         },
 
     

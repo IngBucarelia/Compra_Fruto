@@ -12,6 +12,7 @@ class Sanidad extends Model
     protected $fillable = [
         'visita_id',
         'local_id',
+        'lote_id',
         'otros',
         'observaciones',
         'censo_enfermedades',

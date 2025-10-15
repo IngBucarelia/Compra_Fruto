@@ -10,6 +10,7 @@ class Polinizacion extends Model
 
     protected $fillable = [
         'visita_id',
+        'lote_id',
         'n_pases',
         'ciclos_ronda',
         'ana',

@@ -13,11 +13,35 @@ use Illuminate\Support\Facades\Log;
 
 class PlanificacionController extends Controller 
 {
-    public function index()
-            {
-                $planificaciones = Planificacion::with(['tecnico', 'proveedor', 'plantacion'])->orderBy('fecha')->paginate(10);
-                return view('planificaciones.index', compact('planificaciones'));
-            }
+    
+
+
+public function index()
+{
+    // 1. Limita la consulta y trae solo lo necesario
+    $visitas = Visita::with(['proveedor:id,proveedor_nombre', 'plantacion:id,nombre', 'tecnico:id,name'])
+                     ->select('id', 'tipo_visita', 'fecha', 'proveedor_id', 'plantacion_id', 'tecnico_campo', 'ubicacion', 'estado')
+                     ->get(); // Si son miles, considera paginar o filtrar por fecha: ->where('fecha', '>=', now()->subMonths(3))
+
+    return response()->json(
+        $visitas->map(function ($v) {
+            return [
+                'id'    => $v->id,
+                'title' => $v->tipo_visita,
+                'start' => $v->fecha,
+                'extendedProps' => [
+                    'tipo_visita' => $v->tipo_visita,
+                    'proveedor'   => $v->proveedor->proveedor_nombre ?? 'N/A',
+                    'plantacion'  => $v->plantacion->nombre ?? 'N/A',
+                    'ubicacion'   => $v->ubicacion,
+                    'tecnico'     => $v->tecnico->name ?? 'N/A',
+                    'estado'      => $v->estado,
+                ]
+            ];
+        })
+    );
+}
+
 
     public function create()
             {
@@ -188,20 +212,28 @@ public function update(Request $request, $id)
             }
 
     public function apiPlanificaciones()
-        {
-            return Planificacion::all()->map(function ($p) {
-                return [
-                    'id' => $p->id,
-                    'title' => $p->tipo_visita,
-                    'start' => $p->fecha,
-                    'color' => match($p->estado) {
-                        'pendiente' => '#0d6efd',     // Azul Bootstrap
-                        'realizada' => '#198754',     // Verde
-                        'cancelada' => '#dc3545',     // Rojo
-                        default => '#6c757d'          // Gris por defecto
-                    }
-                ];
-            });
-        }
+{
+    $visitas = Visita::with(['proveedor', 'plantacion', 'tecnico'])->get();
+
+    return response()->json(
+        $visitas->map(function ($v) {
+            return [
+                'id'    => $v->id,
+                'title' => $v->tipo_visita,
+                'start' => $v->fecha,
+
+                'extendedProps' => [
+                    'tipo_visita' => $v->tipo_visita,
+                    'proveedor'   => $v->proveedor->proveedor_nombre ?? '-',
+                    'plantacion'  => $v->plantacion->nombre ?? '-',
+                    'ubicacion'   => $v->ubicacion ?? '-',
+                    'tecnico'     => $v->tecnico->name ?? '-',
+                    'estado'      => $v->estado ?? 'pendiente',
+                ]
+            ];
+        })
+    );
+}
+
 
 }

@@ -10,39 +10,98 @@ class Area extends Model
     use HasFactory;
 
     protected $fillable = [
+
+        /*
+        |--------------------------------------------------------------------------
+        | RELACIONES
+        |--------------------------------------------------------------------------
+        */
+
         'visita_id',
+
+        'lote_id',
+
+        /*
+        |--------------------------------------------------------------------------
+        | INFORMACIÓN ÁREA
+        |--------------------------------------------------------------------------
+        */
+
         'variedad',
+
         'material',
+
         'estado',
+
         'anio_siembra',
-        'area', 
-        'orden_plantis_numero', 
-        'estado_oren_plantis', 
-        'area_total_finca_hectareas',
-        'numero_palmas_total_finca',
+
+        /*
+        |--------------------------------------------------------------------------
+        | DESARROLLO
+        |--------------------------------------------------------------------------
+        */
+
         'area_palmas_desarrollo_hectareas',
+
         'numero_palmas_desarrollo',
+
+        /*
+        |--------------------------------------------------------------------------
+        | PRODUCCIÓN
+        |--------------------------------------------------------------------------
+        */
+
         'area_palmas_produccion_hectareas',
+
         'numero_palmas_produccion',
-        'ciclos_cosecha',
-        'produccion_toneladas_por_mes',
-        'aplica_orden_plantis', 
-        'numero_plantas_orden_plantis', 
+
+        /*
+        |--------------------------------------------------------------------------
+        | UNDERPLANTING
+        |--------------------------------------------------------------------------
+        */
+
+        'aplica_orden_plantis',
+
+        'orden_plantis_numero',
+
+        'numero_plantas_orden_plantis',
+
+        'estado_oren_plantis',
+
+        /*
+        |--------------------------------------------------------------------------
+        | OTROS
+        |--------------------------------------------------------------------------
+        */
+
         'local_id',
+
         'estado_orden_plantis',
     ];
 
     protected $casts = [
-        'area_total_finca_hectareas' => 'decimal:2',
+
         'area_palmas_desarrollo_hectareas' => 'decimal:2',
+
         'area_palmas_produccion_hectareas' => 'decimal:2',
-        'produccion_toneladas_por_mes' => 'decimal:2',
-        'aplica_orden_plantis' => 'boolean', // Castear el nuevo campo booleano
+
+        'aplica_orden_plantis' => 'boolean',
     ];
 
-    // Relación con Visita
+    /*
+    |--------------------------------------------------------------------------
+    | RELACIONES
+    |--------------------------------------------------------------------------
+    */
+
     public function visita()
     {
         return $this->belongsTo(Visita::class);
+    }
+
+    public function lote()
+    {
+        return $this->belongsTo(Lote::class, 'lote_id');
     }
 }

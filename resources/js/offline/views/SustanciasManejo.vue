@@ -200,46 +200,75 @@
 
     </div>
 
+
+
       <!-- Residuos -->
-      <div v-if="residuos" class="accordion mb-4">
-        <div class="accordion-item shadow-sm">
-          <h2 class="accordion-header">
-            <button class="accordion-button fw-bold">
-              🗑️ Residuos – Manejo
-            </button>
-          </h2>
+      <div v-if="residuos" class="card-component">
+          <div class="card-header-green">Evaluación Manejo de Residuos</div>
 
-          <div class="accordion-body">
+          <p><strong>Personas que manipulan residuos:</strong> {{ residuos.personas_manipulan }}</p>
+
+          <p><strong>Capacita al personal:</strong> {{ siNo(residuos.capacita_personal) }}</p>
+
+          <div v-if="Number(residuos.capacita_personal) === 1">
+            <p><strong>Personas capacitadas:</strong> {{ residuos.personas_capacitadas }}</p>
+            <p><strong>% Personal capacitado:</strong> {{ residuos.porcentaje_capacitadas }}%</p>
+          </div>
+
+          <hr />
+
+          <p><strong>Certificado disposición final RESPEL:</strong>
+            {{ siNo(residuos.certificado_final_respel) }}
+          </p>
+
+          <div v-if="Number(residuos.certificado_final_respel) === 1">
+            <p><strong>Peso del residuo:</strong> {{ residuos.peso_respel }} kg</p>
+            <img
+              v-if="imgCertificadoUrl"
+              :src="imgCertificadoUrl"
+              class="img-preview"
+            />
+
+          </div>
+
+          <p><strong>Manifiesto transporte RESPEL:</strong>
+            {{ siNo(residuos.manifiesto_transporte_respel) }}
+          </p>
+         
+
+
+          <div v-if="Number(residuos.manifiesto_transporte_respel) === 1">
+            <img
+              v-if="imgManifiestoUrl"
+              :src="imgManifiestoUrl"
+              class="img-preview"
+            />
+
+          </div>
+
+          <hr />
+
+          <!-- RESTO DE PREGUNTAS -->
+          <div v-for="(label, key) in restoPreguntas" :key="key">
             <p>
-              <strong>Personas que manipulan residuos:</strong>
-              {{ residuos.personas_manipulan }}
+              <strong>{{ label }}:</strong>
+              {{ siNo(residuos[key]) }}
             </p>
+          </div>
 
-            <p>
-              <strong>Capacita al personal:</strong>
-              {{ siNo(residuos.capacita_personal) }}
-            </p>
+          <hr />
 
-            <div
-              v-if="residuos.capacita_personal == 1"
-              class="border rounded p-2 mb-3 bg-light"
-            >
-              <p>
-                <strong>Personas capacitadas:</strong>
-                {{ residuos.personas_capacitadas }}
-              </p>
-              <p>
-                <strong>% Capacitado:</strong>
-                {{ residuos.porcentaje_capacitadas }} %
-              </p>
-            </div>
-
-            <div v-if="residuos.observaciones" class="obs-box">
-              {{ residuos.observaciones }}
-            </div>
+          <div v-if="residuos.observaciones">
+            <strong>Observaciones:</strong>
+            <p class="obs-box">{{ residuos.observaciones }}</p>
           </div>
         </div>
-      </div>
+
+        <div v-else class="text-muted">
+          No hay información de residuos registrada.
+        </div>
+
+
 
 
 
@@ -317,6 +346,20 @@ const gobernanza = ref(null)
 const emisiones = ref(null)
 const residuos = ref(null)
 
+const imgCertificadoUrl = ref(null)
+const imgManifiestoUrl = ref(null)
+
+const restoPreguntas = {
+  conoce_diferencias: '¿Conoce la diferencia entre residuo peligroso / no peligroso?',
+  puntos_ecologicos: '¿Cuenta con puntos ecológicos?',
+  entrega_transportador_aut: '¿Entrega residuos a transportador autorizado?',
+  disposicion_empresa_aut: '¿Gestiona disposición con empresa autorizada?',
+  acciones_minimizar_impacto: '¿Implementa acciones para minimizar impactos?',
+  certificado_relleno_sanitario: '¿Cuenta con certificado de relleno sanitario?',
+  residuos_aprovechables_gestion: '¿Gestiona residuos aprovechables?',
+  pesa_y_registra: '¿Pesa y registra residuos generados?'
+}
+
 const form = ref({
   visita_id: visitaId,
   cuenta_poes: '',
@@ -334,7 +377,16 @@ onMounted(async () => {
   energia.value = await getFormDataByVisita('energia_uso_eficiente', visitaId)
   gobernanza.value = await getFormDataByVisita('gobernanza_hidrica', visitaId)
   emisiones.value = await getFormDataByVisita('emisiones_gei', visitaId)
-  residuos.value = await getFormDataByVisita('residuos_manejo', visitaId)
+  const data = await getFormDataByVisita('residuos_manejo', visitaId)
+
+  if (data) {
+
+      residuos.value = data
+
+      imgCertificadoUrl.value = data.imagen_certificado_respel || null
+      imgManifiestoUrl.value = data.imagen_manifiesto_respel || null
+   
+  }
 
   const saved = await getFormDataByVisita('sustancias_manejo', visitaId)
   if (saved) Object.assign(form.value, saved)
@@ -365,7 +417,8 @@ function volver() {
 }
 
 function siNo(v) {
-  return v == 1 ? 'Sí' : 'No'
+  if (v === null || v === undefined) return '—'
+  return v === 1 || v === '1' || v === true ? 'Sí' : 'No'
 }
 
 function onFileChange(e) {
@@ -424,6 +477,21 @@ watch(
   justify-content:space-between;
   margin-top:12px;
 }
+
+.img-preview {
+  max-width: 100%;
+  max-height: 300px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.obs-box {
+  background: #f8f9fa;
+  padding: 10px;
+  border-radius: 6px;
+}
+
 
 /* RESPONSIVE */
 

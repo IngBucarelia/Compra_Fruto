@@ -13,6 +13,7 @@ class EvaluacionCosechaCampo extends Model
 
     protected $fillable = [
         'visita_id',
+        'lote_id',
         'indexeddb_id',
         'variedad_fruto',
         'cantidad_racimos',

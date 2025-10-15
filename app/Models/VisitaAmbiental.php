@@ -92,7 +92,7 @@ class VisitaAmbiental extends Model
     
     public function sustanciasManejo() 
     { 
-        return $this->hasOne(SustanciasManejo::class, 'visita_ambiental_id'); 
+        return $this->hasOne(ManejoSustancia::class, 'visita_ambiental_id'); 
     }
     
     public function vertimientoManejo()
@@ -108,7 +108,7 @@ class VisitaAmbiental extends Model
     
     public function hmpManejo() 
     { 
-        return $this->hasOne(HmpManejo::class, 'visita_ambiental_id'); 
+        return $this->hasOne(plantacionHmp::class, 'visita_ambiental_id'); 
     }
     
 
@@ -121,7 +121,7 @@ class VisitaAmbiental extends Model
 
     public function avcControl() 
     { 
-        return $this->hasOne(AvcControl::class, 'visita_ambiental_id'); 
+        return $this->hasOne(plantacionAvc::class, 'visita_ambiental_id'); 
     }
      public function plantacionAvc() 
     { 
@@ -129,7 +129,7 @@ class VisitaAmbiental extends Model
     }
     public function ecosistemaProteccion() 
     { 
-        return $this->hasOne(EcosistemaProteccion::class, 'visita_ambiental_id'); 
+        return $this->hasOne(plantacionEcosistema::class, 'visita_ambiental_id'); 
     }
     
     public function avcNoReemplazo() 

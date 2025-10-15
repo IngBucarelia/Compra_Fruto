@@ -11,6 +11,8 @@ class Suelo extends Model
 
     protected $fillable = [
         'visita_id',
+        'lote_id',
+        'local_id',
         'analisis_foliar',
         'analisis_suelo',
         'tipo_suelo'

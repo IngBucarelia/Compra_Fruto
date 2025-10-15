@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\HmpManejo;
 use Illuminate\Http\Request;
 
 class HmpManejoController extends Controller
@@ -34,32 +33,4 @@ class HmpManejoController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(HmpManejo $hmpManejo)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(HmpManejo $hmpManejo)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, HmpManejo $hmpManejo)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(HmpManejo $hmpManejo)
-    {
-        //
-    }
 }

@@ -11,7 +11,7 @@ const ASSETS_TO_CACHE = [
 ];  
  
 self.addEventListener('install', event => {
-  console.log('[SW] Instalar');      
+  console.log('[SW] Instalar');       
   event.waitUntil( 
     caches.open(CACHE_NAME).then(cache => {
       return cache.addAll(ASSETS_TO_CACHE); 
@@ -47,3 +47,4 @@ self.addEventListener('fetch', event => {
     caches.match(event.request).then(response => response || fetch(event.request))
   );
 });
+

@@ -7,157 +7,237 @@ use App\Models\CierreVisita;
 use App\Models\Visita;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
-
+use Illuminate\Support\Facades\DB; 
+use Illuminate\Support\Facades\Validator;
 
 
 class CierreVisitaController extends Controller
 {
-     public function create(int $visita_id) // ✅ CAMBIO CLAVE: Recibir visita_id como parámetro de ruta
-    {
-        $visita = Visita::with([
-            'proveedor',
-            'plantacion',
-            'areas', // Cargar áreas como colección
-            'fertilizaciones.detalles', // Cargar detalles de fertilización
-            'polinizaciones',
-            'sanidad',
-            'suelo',
-            'laboresCultivo', // Cargar labores como colección
-            'evaluacionCosechaCampo', // Cargar evaluaciones como colección
-            'cierreVisita' // Cargar el cierre de visita si ya existe
-        ])->findOrFail($visita_id);
+     public function create(Request $request, int $visita_id) // ✅ Inyectamos Request para leer el lote_id
+{
+    // Capturamos el lote_id que viaja por la URL (?lote_id=X)
+    $loteId = $request->query('lote_id');
 
-        // Si ya existe un cierre para esta visita, redirigir
-        // Esto es para evitar crear múltiples cierres si la lógica de tu negocio lo prohíbe.
-        // Si permites un único cierre, esta lógica es correcta.
-        // Si permites múltiples cierres, necesitarías un 'indexeddb_id' para la unicidad.
-        $cierreVisitaExistente = CierreVisita::where('visita_id', $visita_id)->first();
-        if ($cierreVisitaExistente) {
-             return redirect()->route('visitas.show', $visita->id)
-                 ->with('info', '⚠️ Esta visita ya fue finalizada anteriormente.');
-        }
+    $visita = Visita::with([
+        'proveedor',
+        'plantacion',
+        'areas', 
+        'fertilizaciones.detalles', 
+        'polinizaciones',
+        'sanidad',
+        'suelo',
+        'laboresCultivo', 
+        'evaluacionCosechaCampo', 
+        'cierreVisita' 
+    ])->findOrFail($visita_id);
 
-        return view('cierre_visitas.create', compact('visita', 'cierreVisitaExistente'));
+    // Si ya existe un cierre para esta visita, redirigir
+    $cierreVisitaExistente = CierreVisita::where('visita_id', $visita_id)->first();
+    if ($cierreVisitaExistente) {
+         return redirect()->route('visitas.show', $visita->id)
+             ->with('info', '⚠️ Esta visita ya fue finalizada anteriormente.');
     }
 
+    // Pasamos tanto la visita, el cierre existente, como el loteId que arrastramos
+    return view('cierre_visitas.create', compact('visita', 'cierreVisitaExistente', 'loteId'));
+}
 
-    public function store(Request $request)
-    {
-        // Log para ver los datos que llegan
-        Log::info('Datos recibidos para Cierre de Visita (online):', $request->all());
 
-        try {
-            $data = $request->validate([
-                'visita_id' => 'required|exists:visitas,id',
-                'fecha_cierre' => 'required|date',
-                'estado_visita' => 'required|string|in:completado,pendiente,cancelado',
-                'observaciones_finales' => 'nullable|string',
-                'recomendaciones' => 'nullable|string',
-                'firma_responsable' => 'required|string', // Ahora es Base64
-                'firma_recibe' => 'required|string',     // Ahora es Base64
-                'firma_testigo' => 'nullable|string',    // Ahora es Base64
-                'imagenes' => 'nullable|array',          // Array de Base64
-                'imagenes.*' => 'nullable|string',       // Cada elemento es una cadena Base64
-                'finalizada_en' => 'nullable|date',      // Fecha de finalización
-            ]);
+   public function store(Request $request)
+{
+    try {
+        $request->validate([
+            'visita_id'     => 'required|exists:visitas,id',
+            'estado_visita' => 'required|in:finalizada,pendiente,cancelado',
+            'fecha_cierre'  => 'required|date',
+        ]);
 
-            // No necesitamos guardar archivos en storage, ya vienen como Base64
-            // y se guardarán directamente en la DB gracias al fillable y casts.
-
-            // Crear o actualizar el registro de cierre
-            // Usamos updateOrCreate para manejar casos donde se pueda intentar cerrar una visita más de una vez
-            // o si un borrador ya existe.
-            $cierreVisita = CierreVisita::updateOrCreate(
-                ['visita_id' => $data['visita_id']], // Clave para buscar/actualizar
-                $data                                // Datos a insertar/actualizar
-            );
-
-            // Actualizar el estado de la visita principal
-            $visita = Visita::findOrFail($data['visita_id']);
-            $visita->update(['estado' => 'finalizada']);
-
-            Log::info('Cierre de Visita online guardado/actualizado con éxito.', ['visita_id' => $data['visita_id']]);
-
-            return response()->json(['message' => '✅ Visita finalizada con éxito.'], 200);
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            Log::error("Error de validación al guardar Cierre de Visita (online): " . $e->getMessage(), ['errors' => $e->errors(), 'data' => $request->all()]);
-            return response()->json(['message' => 'Error de validación.', 'errors' => $e->errors()], 422);
-        } catch (\Exception $e) {
-            Log::error("Error inesperado al guardar Cierre de Visita (online): " . $e->getMessage(), ['data' => $request->all(), 'trace' => $e->getTraceAsString()]);
-            return response()->json(['message' => 'Error interno del servidor al finalizar la visita.', 'error' => $e->getMessage()], 500);
+        /* ====================================================
+           1. ACTUALIZAR ESTADO DE LA VISITA
+        ==================================================== */
+        $visita = Visita::find($request->visita_id);
+        if ($visita) {
+            $visita->estado = $request->estado_visita;
+            $visita->save();
         }
+
+        /* ====================================================
+           2. CREAR INSTANCIA DE CIERRE DE VISITA
+        ==================================================== */
+        $cierre = new CierreVisita();
+        
+        $cierre->visita_id             = $request->visita_id;
+        $cierre->lote_id               = $request->lote_id;
+        $cierre->fecha_cierre          = $request->fecha_cierre;
+        $cierre->estado_visita         = $request->estado_visita;
+        $cierre->observaciones_finales = $request->observaciones_finales;
+        $cierre->recomendaciones       = $request->recomendaciones;
+
+        /* ====================================================
+           3. GUARDAR FIRMAS DIRECTAS EN BASE64
+        ==================================================== */
+        // Se toma el string puro que envía el Canvas ("data:image/png;base64,...")
+        $cierre->firma_responsable = $request->firma_responsable ?? null;
+        $cierre->firma_recibe      = $request->firma_recibe ?? null;
+        $cierre->firma_testigo     = $request->firma_testigo ?? null;
+
+        /* ====================================================
+           4. GALERÍA DE IMÁGENES (ARRAY DE BASE64)
+        ==================================================== */
+        $arregloEvidencias = [];
+
+        if ($request->has('imagenes') && is_array($request->imagenes)) {
+            foreach ($request->imagenes as $item) {
+                
+                $base64Data = $item['base64'] ?? null;
+                $descripcionTexto = $item['descripcion'] ?? '';
+
+                if ($base64Data) {
+                    // Guardamos el string Base64 tal cual en el array
+                    $arregloEvidencias[] = [
+                        'base64'      => $base64Data, // 👈 Guarda el string data:image/...
+                        'descripcion' => $descripcionTexto
+                    ];
+                }
+            }
+        }
+
+        // Se asigna el arreglo directamente (se guarda como JSON en la BD)
+        $cierre->imagenes = $arregloEvidencias;
+
+        // 5. Guardar en Base de Datos
+        $cierre->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => '¡Cierre de visita y firmas en Base64 guardados con éxito!',
+            'data'    => $cierre
+        ], 200);
+
+    } catch (\Exception $e) {
+        Log::error("Error al cerrar visita: " . $e->getMessage());
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Ocurrió un error al procesar el cierre: ' . $e->getMessage()
+        ], 500);
     }
-        // zona de sincronizar con offline 
+}
+
+private function guardarImagenBase64($base64String, $carpeta)
+{
+    if (preg_match('/^data:image\/(\w+);base64,/', $base64String, $type)) {
+        $data = substr($base64String, strpos($base64String, ',') + 1);
+        $type = strtolower($type[1]); // jpg, png, etc.
+        $data = base64_decode($data);
+
+        if ($data === false) {
+            return null;
+        }
+
+        $nombreArchivo = $carpeta . '_' . uniqid() . '.' . $type;
+        
+        // Guarda en storage/app/public/{carpeta}/
+        Storage::disk('public')->put($carpeta . '/' . $nombreArchivo, $data);
+
+        return 'storage/' . $carpeta . '/' . $nombreArchivo;
+    }
+
+    return null;
+}
 
      public function syncOffline(Request $request)
-        {
-            Log::info('Datos recibidos para sincronizar cierre de visita:', $request->all());
+    {
+        Log::info('📥 Datos recibidos para sincronizar cierre de visita:', $request->all());
 
-            try {
-                $validatedData = $request->validate([
-                    'visita_id' => 'nullable|integer|exists:visitas,id',
-                    'fecha_cierre' => 'required|date',
-                    'estado_visita' => 'required|string|in:completado,pendiente,cancelado',
-                    'observaciones_finales' => 'nullable|string',
-                    'recomendaciones' => 'nullable|string',
-                    'firma_responsable' => 'required|string',
-                    'firma_recibe' => 'required|string',
-                    'firma_testigo' => 'nullable|string',
-                    'imagenes' => 'nullable|array',
-                    'imagenes.*' => 'nullable|string',
-                    'finalizada_en' => 'nullable|date'
-                ]);
+        try {
+            $validator = Validator::make($request->all(), [
+                'visita_id' => 'required|integer|exists:visitas,id',
+                'fecha_cierre' => 'nullable|date',
+                'estado_visita' => 'nullable|string|in:completado,pendiente,cancelado,finalizada',
+                'observaciones_finales' => 'nullable|string',
+                'recomendaciones' => 'nullable|string',
+                'firma_responsable' => 'nullable|string',
+                'firma_recibe' => 'nullable|string',
+                'firma_testigo' => 'nullable|string',
+                'imagenes' => 'nullable|array',
+                'imagenes.*' => 'nullable|string',
+                'finalizada_en' => 'nullable|date'
+            ]);
 
-                if (!empty($validatedData['imagenes'])) {
-                    $validatedData['imagenes'] = json_encode($validatedData['imagenes']);
-                }
-
-                // Guardar o actualizar cierre
-                $cierreVisita = CierreVisita::updateOrCreate(
-                    ['visita_id' => $validatedData['visita_id']],
-                    $validatedData
-                );
-
-                // ✅ ACTUALIZAR ESTADO DE LA VISITA A FINALIZADA
-                if (!empty($validatedData['visita_id'])) {
-                    $visita = Visita::find($validatedData['visita_id']);
-                    if ($visita) {
-                        $visita->update(['estado' => 'finalizada']);
-                        Log::info('Visita actualizada a estado finalizada', ['visita_id' => $visita->id]);
-                    } else {
-                        Log::warning('No se encontró la visita para actualizar su estado', ['visita_id' => $validatedData['visita_id']]);
-                    }
-                }
-
-                Log::info('Cierre de visita sincronizado exitosamente', ['id' => $cierreVisita->id]);
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Cierre de visita sincronizado correctamente y visita finalizada.',
-                    'data' => $cierreVisita
-                ]);
-
-            } catch (\Illuminate\Validation\ValidationException $e) {
-                Log::error('Error de validación al sincronizar cierre de visita', [
-                    'errors' => $e->errors(),
-                    'input' => $request->all()
-                ]);
+            if ($validator->fails()) {
+                Log::error('❌ Error validación cierre de visita:', $validator->errors()->toArray());
                 return response()->json([
                     'success' => false,
                     'message' => 'Error de validación',
-                    'errors' => $e->errors()
+                    'errors' => $validator->errors()->toArray()
                 ], 422);
-            } catch (\Exception $e) {
-                Log::error('Error al sincronizar cierre de visita: ' . $e->getMessage(), [
-                    'trace' => $e->getTraceAsString()
-                ]);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error interno del servidor',
-                    'error' => $e->getMessage()
-                ], 500);
             }
+
+            $validated = $validator->validated();
+
+            // 🔥 ASIGNAR VALORES POR DEFECTO
+            $validated['fecha_cierre'] = $validated['fecha_cierre'] ?? now();
+            $validated['estado_visita'] = $validated['estado_visita'] ?? 'finalizada';
+
+            // 🔥 PROCESAR IMÁGENES - Convertir array a JSON
+            if (!empty($validated['imagenes'])) {
+                $validated['imagenes'] = json_encode($validated['imagenes']);
+            } else {
+                $validated['imagenes'] = null;
+            }
+
+            // Buscar si ya existe
+            $cierre = CierreVisita::where('visita_id', $validated['visita_id'])->first();
+
+            if (!$cierre) {
+                $cierre = new CierreVisita();
+                $cierre->visita_id = $validated['visita_id'];
+                Log::info('✅ Nuevo cierre de visita creado');
+            } else {
+                Log::info('🔄 Actualizando cierre de visita existente');
+            }
+
+            // Asignar todos los campos
+            $cierre->fecha_cierre = $validated['fecha_cierre'];
+            $cierre->estado_visita = $validated['estado_visita'];
+            $cierre->observaciones_finales = $validated['observaciones_finales'] ?? null;
+            $cierre->recomendaciones = $validated['recomendaciones'] ?? null;
+            $cierre->firma_responsable = $validated['firma_responsable'] ?? null;
+            $cierre->firma_recibe = $validated['firma_recibe'] ?? null;
+            $cierre->firma_testigo = $validated['firma_testigo'] ?? null;
+            $cierre->imagenes = $validated['imagenes'] ?? null;
+            $cierre->finalizada_en = $validated['finalizada_en'] ?? now();
+            $cierre->save();
+
+            // 🔥 ACTUALIZAR ESTADO DE LA VISITA
+            $visita = Visita::find($validated['visita_id']);
+            if ($visita) {
+                $visita->estado = 'finalizada';
+                $visita->save();
+                Log::info('✅ Visita actualizada a finalizada', ['visita_id' => $visita->id]);
+            }
+
+            Log::info('✅ Cierre de visita sincronizado exitosamente', ['id' => $cierre->id]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Cierre de visita sincronizado correctamente',
+                'data' => $cierre
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('❌ Error al sincronizar cierre de visita: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'data' => $request->all()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error interno del servidor',
+                'error' => $e->getMessage()
+            ], 500);
         }
+    }
 
 }

@@ -11,6 +11,7 @@ class PlantacionAVC extends Model
    // En app/Models/PlantacionAvc.php
     protected $fillable = [
         'visita_ambiental_id',
+        'local_id',
         'registros_avistamientos',
         'identifica_avc_arc',
         'especies_identificadas',

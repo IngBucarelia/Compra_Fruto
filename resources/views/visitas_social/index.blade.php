@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid px-3" >
+<div class="container-fluid px-3" style="width: 85% !important; margin-left:150px !important" >
     <!-- Header con Estadísticas -->
     <div class="row mb-4 justify-content-center"  >
         <div class="col-12 col-lg-10 col-xl-8" >

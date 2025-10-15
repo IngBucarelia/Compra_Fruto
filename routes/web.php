@@ -64,6 +64,9 @@ use App\Http\Controllers\VertimientoManejoController;
 
 use App\Http\Controllers\IbtManejoNutricionalController;
 use App\Http\Controllers\IbtManejoSanitarioController;
+use App\Http\Controllers\LoteController;
+use App\Http\Controllers\ReporteVisitasController;
+
 
 // Redirección por defecto al login
 Route::redirect('/', '/login');
@@ -73,7 +76,8 @@ require __DIR__.'/auth.php';
 
 // Rutas para usuarios autenticados
 Route::middleware('auth')->group(function () {
-
+    Route::get('/lotes/create', [LoteController::class, 'create'])->name('lotes.create');
+    Route::post('/lotes/store', [LoteController::class, 'store'])->name('lotes.store');
      Route::get('/usuarios', [UserController::class, 'index'])->name('usuarios.index');
     Route::get('/usuarios/crear', [UserController::class, 'create'])->name('usuarios.create');
     Route::post('/usuarios', [UserController::class, 'store'])->name('usuarios.store');
@@ -92,7 +96,8 @@ Route::middleware('auth')->group(function () {
     Route::post('envios/{envio}/ejecutar', [EnvioController::class, 'ejecutar'])->name('envios.ejecutar');
     Route::post('envios/{envio}/completar', [EnvioController::class, 'completar'])->name('envios.completar');
     Route::post('envios/{envio}/evidencias', [EnvioController::class, 'uploadEvidencias'])->name('envios.evidencias.store');
-
+    Route::get('/reportes/visitas', [ReporteVisitasController::class, 'index'])->name('reportes.visitas');
+Route::post('/reportes/visitas/excel', [ReporteVisitasController::class, 'generarExcel'])->name('reportes.visitas.excel');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -208,14 +213,21 @@ Route::middleware('auth')->group(function () {
     Route::delete('/labores-cultivo/{id}', [LaboresCultivoController::class, 'destroy'])->name('labores_cultivo.destroy');
 
 
-    // rutas evaluacion cosecha campo 
-    Route::get('/evaluacion-cosecha/create', [EvaluacionCosechaCampoController::class, 'create'])->name('evaluacion.create');
-    Route::post('/evaluacion-cosecha', [EvaluacionCosechaCampoController::class, 'store'])->name('evaluacion.store');
+    // ==========================================
+    // RUTAS EVALUACIÓN COSECHA CAMPO (ORDENADAS)
+    // ==========================================
+
+    // 1. Las rutas con palabras clave fijas van ARRIBA
+    Route::get('/evaluacion-cosecha/{visita_id}/create', [EvaluacionCosechaCampoController::class, 'create'])->name('evaluacion.create');
     Route::get('/evaluacion-cosecha/{evaluacion}/edit', [EvaluacionCosechaCampoController::class, 'edit'])->name('evaluacion.edit');
+
+    // 2. Las rutas raíz del recurso
+    Route::post('/evaluacion-cosecha', [EvaluacionCosechaCampoController::class, 'store'])->name('evaluacion.store');
+
+    // 3. Las rutas con comodines puros ({evaluacion} o {id}) van AL FINAL
     Route::put('/evaluacion-cosecha/{evaluacion}', [EvaluacionCosechaCampoController::class, 'update'])->name('evaluacion.update');
     Route::delete('/evaluacion-cosecha/{id}', [EvaluacionCosechaCampoController::class, 'destroy'])->name('evaluacion.destroy');
-
-    // rutas para cierre de visitas 
+        // rutas para cierre de visitas 
     Route::get('/cierre-visitas/{visita_id}/create', [CierreVisitaController::class, 'create'])->name('cierre-visitas.create');
     Route::post('/cierre-visitas', [CierreVisitaController::class, 'store'])->name('cierre-visitas.store');
     
@@ -861,6 +873,37 @@ Route::prefix('ambiental')->name('visitas_ambiental.')->group(function () {
             Route::get('/visitas-ambiental/{id}/exportar-excel', [VisitaAmbientalController::class, 'exportarExcel'])
                 ->name('visitas_ambiental.exportar.excel');
 
+// ZONA DE EDICION DE REGISTROS DE AREA EN VISITAS ANTIGUAS 
+
+		// AREAS
+		Route::get('areas/{area}/edit', [AreaController::class, 'edit'])->name('areas.edit');
+		Route::put('areas/{area}', [AreaController::class, 'update'])->name('areas.update');
+		
+		// FERTILIZACIONES
+		Route::get('fertilizaciones/{fertilizacion}/edit', [FertilizacionController::class, 'edit'])->name('fertilizaciones.edit');
+		Route::put('fertilizaciones/{fertilizacion}', [FertilizacionController::class, 'update'])->name('fertilizaciones.update');
+		
+		// POLINIZACIONES
+		Route::get('polinizaciones/{polinizacion}/edit', [PolinizacionController::class, 'edit'])->name('polinizaciones.edit');
+		Route::put('polinizaciones/{polinizacion}', [PolinizacionController::class, 'update'])->name('polinizaciones.update');
+		
+		// SANIDADES
+		Route::get('sanidades/{sanidad}/edit', [SanidadController::class, 'edit'])->name('sanidades.edit');
+		Route::put('sanidades/{sanidad}', [SanidadController::class, 'update'])->name('sanidades.update');
+		
+		// SUELO
+		Route::get('suenlo/{suelo}/edit', [SueloController::class, 'edit'])->name('suelo.edit');
+		Route::put('suelo/{suelo}', [SueloController::class, 'update'])->name('suelo.update');
+		
+		// LABORES DE CULTIVO
+		Route::get('labores-cultivo/{labor}/edit', [LaborCultivoController::class, 'edit'])->name('labores.edit');
+		Route::put('labores-cultivo/{labor}', [LaborCultivoController::class, 'update'])->name('labores.update');
+		
+		// EVALUACION COSECHA
+		
+		// CIERRE VISITA
+		Route::get('cierre-visita/{cierre}/edit', [CierreVisitaController::class, 'edit'])->name('cierre.edit');
+		Route::put('cierre-visita/{cierre}', [CierreVisitaController::class, 'update'])->name('cierre.update');
 
 
 

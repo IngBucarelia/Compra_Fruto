@@ -8,8 +8,10 @@ class ManejoSustancia extends Model
 {
     protected $fillable = [
         'visita_ambiental_id',
-        'cuenta_con_poes',
-        'personal_capacitado_certificado',
+        'local_id',
+        'cuenta_poes',
+        'poes_preview',
+        'personal_capacitado',
         'almacenamiento_adecuado',
         'observaciones'
     ];

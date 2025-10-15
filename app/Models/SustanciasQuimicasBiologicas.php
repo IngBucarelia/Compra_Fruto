@@ -6,11 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class SustanciasQuimicasBiologicas extends Model
 {
-    protected $table = 'sustancias_quimicas_biologicas';
+    protected $table = 'manejo_sustancias';
 
     protected $fillable = [
         'visita_ambiental_id',
         'cuenta_poes',
+        'poes_preview',
         'personal_capacitado',
         'almacenamiento_adecuado',
         'imagen_poes',

@@ -135,17 +135,7 @@ class VisitaSocialController extends Controller
 
             Log::info('Creando planificación social...');
 
-            // 🔹 Crear la planificación social
-            $planificacion = \App\Models\PlanificacionSocial::create([
-                'fecha' => $request->fecha,
-                'tecnico_campo' => $request->tecnico_campo,
-                'proveedor_id' => $request->proveedor_id,
-                'plantacion_id' => $request->plantacion_id,
-                'estado' => 'pendiente',
-                'tipo_visita' => $tipoVisita // Guardamos como string
-            ]);
-
-            Log::info('Planificación social creada:', ['id' => $planificacion->id]);
+          
 
             // 🔹 Obtener ubicación desde la plantación
             $plantacion = \App\Models\Plantacion::find($request->plantacion_id);
@@ -164,16 +154,14 @@ class VisitaSocialController extends Controller
                 'plantacion_id' => $request->plantacion_id,
                 'ubicacion' => $ubicacion,
                 'tecnico_campo' => $request->tecnico_campo,
-                'tipo_visita' => $tipoVisita, // Guardamos igual como string
+                'tipo_visita' => $tipoVisita, 
                 'recibio_visita' => $request->recibio_visita,
-                'planificacion_id' => $planificacion->id,
                 'estado' => 'pendiente'
             ]);
 
             Log::info('Visita social creada correctamente:', ['id' => $visita->id]);
 
-            // 🔹 Vincular planificación con visita
-            $planificacion->update(['visita_id' => $visita->id]);
+          
 
             DB::commit();
 
@@ -267,7 +255,6 @@ class VisitaSocialController extends Controller
         }
 
 
-            // PlanificacionSocialController.php
 
    
 

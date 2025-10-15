@@ -1,5 +1,5 @@
 <template>
-  <div class="offline-container">
+  <div class="offline-container offline-form-container" style="width:1000px !important;background-color: rgba(46, 125, 50, 0.05) !important;">
     <h2 class="offline-title">🌱 Suelo - Registros Previos </h2>
 
     <div class="row mb-4">
@@ -39,84 +39,63 @@
                       </div>
                       <div class="card-body">
                         <div class="row">
-                          <div class="col-md-6">
-                            <div class="info-box-general mb-3">
-                              <label class="fw-bold">
-                                <i class="fas fa-ruler-combined me-2"></i>
-                                Área Total Finca:
-                              </label>
-                              <div class="info-value">
-                                {{ getInformacionGeneral('area_total_finca_hectareas') }} Ha
+                         <div class="row mb-4"  v-if="lote">
+                            <div class="col-md-3">
+                              <div class="kpi-card">
+                                <small>Nombre Lote</small>
+                                <h3>{{ lote.nombre }}</h3>
+                                <small>Área Total</small>
+                                <h3>{{ lote.area_total }}</h3>
+                                <span>Hectáreas</span>
                               </div>
                             </div>
-                          </div>
-                          <div class="col-md-6">
-                            <div class="info-box-general mb-3">
-                              <label class="fw-bold">
-                                <i class="fas fa-tree me-2"></i>
-                                Total de Palmas:
-                              </label>
-                              <div class="info-value">
-                                {{ getInformacionGeneral('numero_palmas_total_finca') }}
-                                <small class="text-muted ms-2">(incluye Orden Plantis)</small>
+
+                            <div class="col-md-3">
+                              <div class="kpi-card">
+                                <small>Producción</small>
+                                <h3>{{ lote.produccion_mensual }}</h3>
+                                <span>Ton/Mes</span>
+                                <small>Palmas Producción</small>
+                                <h3>{{ lote.palmas_produccion_total }}</h3>
+                                <span>Unidades</span>
+                                <small>Palmas Desarrollo</small>
+                                <h3>{{ lote.palmas_desarrollo_total }}</h3>
+                                <span>Unidades</span>
                               </div>
                             </div>
-                          </div>
-                        </div>
-                        
-                        <div class="row">
-                          <div class="col-md-6">
-                            <div class="info-box-general mb-3">
-                              <label class="fw-bold">
-                                <i class="fas fa-sync-alt me-2"></i>
-                                Ciclos de Cosecha:
-                              </label>
-                              <div class="info-value">
-                                {{ getInformacionGeneral('ciclos_cosecha') }}
-                              </div>
-                            </div>
-                          </div>
-                          <div class="col-md-6">
-                            <div class="info-box-general mb-3">
-                              <label class="fw-bold">
-                                <i class="fas fa-weight-hanging me-2"></i>
-                                Producción Total:
-                              </label>
-                              <div class="info-value">
-                                {{ getInformacionGeneral('produccion_toneladas_por_mes') }} Ton/Mes
-                              </div>
-                            </div>
+
+                            
+
                           </div>
                         </div>
-                        
                         <!-- Desglose del total de palmas -->
                         <div class="row mt-3 bg-light p-3 rounded">
                           <div class="col-12">
-                            <h6 class="mb-2">
-                              <i class="fas fa-list-ol me-2"></i>
-                              Desglose del Total de Palmas
-                            </h6>
-                            <div class="row">
-                              <div class="col-md-4">
-                                <small class="d-block">
-                                  <span class="badge bg-info me-2">🌱</span>
-                                  <strong>Desarrollo:</strong> {{ calcularTotalDesarrollo }}
-                                </small>
-                              </div>
-                              <div class="col-md-4">
-                                <small class="d-block">
-                                  <span class="badge bg-success me-2">🌳</span>
-                                  <strong>Producción:</strong> {{ calcularTotalProduccionPalmas }}
-                                </small>
-                              </div>
-                              <div class="col-md-4">
-                                <small class="d-block">
-                                  <span class="badge bg-warning me-2">📋</span>
-                                  <strong>Orden Plantis:</strong> {{ calcularTotalOrdenPlantis }}
-                                </small>
-                              </div>
+                          <h6 class="mb-2">
+                            <i class="fas fa-list-ol me-2"></i>
+                            Desglose del Total de Palmas
+                          </h6>
+                          <div class="row">
+                            <div class="col-md-4">
+                              <small class="d-block">
+                                <span class="badge bg-info me-2">🌱</span>
+                                <strong>Desarrollo:</strong> {{ calcularTotalDesarrollo() }}
+                              </small>
+                            </div>
+                            <div class="col-md-4">
+                              <small class="d-block">
+                                <span class="badge bg-success me-2">🌳</span>
+                                <strong>Producción:</strong> {{ calcularTotalProduccionPalmas() }}
+                              </small>
+                            </div>
+                            <div class="col-md-4">
+                              <small class="d-block">
+                                <span class="badge bg-warning me-2">📋</span>
+                                <strong>Orden Plantis:</strong> {{ calcularTotalOrdenPlantis() }}
+                              </small>
                             </div>
                           </div>
+                        </div>
                         </div>
                       </div>
                     </div>
@@ -432,6 +411,7 @@ export default {
   data() {
     return {
       visitaId: null,
+      loteId: null,
       areasInfo: [],
       fertilizaciones: [],
       polinizaciones: [],
@@ -447,8 +427,12 @@ export default {
     }
   },
   async mounted() {
-    this.visitaId = new URLSearchParams(window.location.search).get('visita_id') || localStorage.getItem('visita_id');
-    localStorage.setItem('visita_id', this.visitaId);
+    this.visitaId = this.$route.params.visitaId;
+    this.loteId = this.$route.params.loteId;
+
+    console.log("VISITA:", this.visitaId);
+    console.log("LOTE:", this.loteId);
+    await this.cargarDatosPrevios();
 
     // Cargar todas las áreas
     await this.loadAreas();
@@ -472,6 +456,59 @@ export default {
     window.removeEventListener('offline', this.updateOnlineStatus);
   },
   methods: {
+    async cargarDatosPrevios() {
+      try {
+        // Cargar todas las áreas
+        const allAreas = await getAllDataFromStore('area');
+        this.areasInfo = allAreas.filter(area => area.visita_id == this.visitaId);
+        
+        // Verificar si hay áreas híbridas
+        // Verificar si hay áreas híbridas (acepta con o sin tilde, mayúsculas, etc.)
+        this.tieneAreasHibridas = this.areasInfo.some(area => {
+          if (!area.material) return false;
+          const mat = area.material.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // elimina tildes
+          return mat.includes('hibrido'); // busca sin importar tilde o mayúsculas
+        });
+        const tx = db.transaction('lotes', 'readonly');
+        const store = tx.objectStore('lotes');
+        
+        // Cargar todas las fertilizaciones
+        const allFertilizaciones = await getAllDataFromStore('fertilizacion');
+        this.fertilizaciones = allFertilizaciones.filter(fert => fert.visita_id == this.visitaId);
+        
+        // Cargar polinizaciones existentes (ordenadas por fecha descendente)
+        const allPolinizaciones = await getAllDataFromStore('polinizacion');
+        this.polinizacionesGuardadas = allPolinizaciones
+
+         const allSanidades = await getAllDataFromStore('sanidad');
+        this.sanidad = allSanidades
+          .filter(pol => pol.visita_id == this.visitaId)
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      } catch (error) {
+        console.error('Error cargando datos:', error);
+      }
+    },
+    // ⭐⭐ CALCULAR TOTALES ⭐⭐
+  calcularTotalDesarrollo() {
+    return this.areasInfo.reduce((total, area) => {
+      return total + (parseInt(area.numero_palmas_desarrollo) || 0);
+    }, 0);
+  },
+  
+  calcularTotalProduccionPalmas() {
+    return this.areasInfo.reduce((total, area) => {
+      return total + (parseInt(area.numero_palmas_produccion) || 0);
+    }, 0);
+  },
+  
+  calcularTotalOrdenPlantis() {
+    return this.areasInfo.reduce((total, area) => {
+      if (area.aplica_orden_plantis) {
+        return total + (parseInt(area.numero_plantas_orden_plantis) || 0);
+      }
+      return total;
+    }, 0);
+  },
      getOrdenPlantisBadgeClass(estado) {
     return estado === 'produccion' ? 'bg-success' : 'bg-info';
   },
@@ -609,7 +646,24 @@ export default {
     },
     
     irALaboresCultivo() {
-      this.$router.push(`/labores?visita_id=${this.visitaId}`);
+      const vId = this.$route.params.visitaId;
+      const lId = this.$route.params.loteId;
+
+      if (!vId || !lId) {
+          alert("Error: Faltan datos de visita o lote.");
+          return;
+      }
+
+      console.log("VISITA:", vId);
+      console.log("LOTE:", lId);
+
+      this.$router.push({
+          name: 'LaboresCultivo',
+          params: {
+              visitaId: vId,
+              loteId: lId
+          }
+      });
     },
     formatDate(dateString) {
       if (!dateString) return 'N/A';
@@ -640,61 +694,447 @@ export default {
 <style scoped>
 @import '../styles/offline.css';
 
-/* Estilos adicionales específicos para este componente si los necesitas */
-/* Estilos para el campo "Otro" */
-.form-control {
-  margin-bottom: 10px;
+.offline-form-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 25px;
 }
 
-.mt-2 {
-  margin-top: 10px;
-  padding: 10px;
+.visita-info-card {
+  margin-bottom: 20px;
+}
+
+.visita-info-card .card-header {
+  font-weight: bold;
+  background:#f8fafc;
+    border-bottom:1px solid #e5e7eb;
+}
+
+.area-form-group {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 20px;
   background-color: #f8f9fa;
-  border-radius: 5px;
-  border-left: 3px solid #ffc107;
+  margin-bottom: 25px;
 }
 
-.text-muted {
-  font-size: 0.85rem;
-  color: #6c757d;
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+
+
+.card {
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.list-group-item {
+  padding: 10px 15px;
+  border-left: 0;
+  border-right: 0;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-label {
+  font-weight: 500;
+  margin-bottom: 5px;
   display: block;
-  margin-top: 5px;
 }
 
-/* Estilo para el campo de texto "Otro" */
-input[type="text"].form-control {
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  padding: 8px 12px;
-  transition: border-color 0.15s ease-in-out;
+.badge {
+  font-size: 0.875em;
 }
 
-input[type="text"].form-control:focus {
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+/* ESTILOS MEJORADOS PARA LA TARJETA DE VISITA */
+
+.visita-card-theme {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(139, 195, 74, 0.15);
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fff8 100%);
 }
 
-/* Estilo para el select */
-select.form-control {
-  cursor: pointer;
+.visita-header {
+  background:#0f172a;
+  color:white;
+  padding: 20px 25px;
+  border-bottom: 3px solid #ffd54f;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-/* Estilo para validación */
-input:invalid {
-  border-color: #dc3545;
+.visita-icon {
+  font-size: 2rem;
+  margin-right: 15px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 12px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
 }
 
-input:valid {
-  border-color: #28a745;
+.visita-title h4 {
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin-bottom: 5px;
+}
+.lote-resumen-card{
+    border:none;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
 }
 
-/* Animación suave para mostrar/ocultar */
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.3s, transform 0.3s;
+.lote-resumen-card .card-header{
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    color:white;
+    font-weight:600;
+    font-size:16px;
+    padding:15px 20px;
 }
 
-.fade-enter-from, .fade-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
+.lote-resumen-card table{
+    background:white;
 }
+
+.lote-resumen-card th{
+    background:#f8f9fa;
+    color:#495057;
+    font-weight:600;
+    white-space:nowrap;
+}
+
+.lote-resumen-card td{
+    font-weight:500;
+    color:#212529;
+}
+
+.lote-resumen-card .table td,
+.lote-resumen-card .table th{
+    padding:14px;
+}
+
+.visita-subtitle {
+  opacity: 0.9;
+  font-size: 0.85rem;
+}
+
+.visita-status {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-completed {
+  background: rgba(76, 175, 80, 0.9);
+  color: white;
+}
+
+.status-in-progress {
+  background: rgba(255, 193, 7, 0.9);
+  color: #5d4037;
+}
+
+.status-pending {
+  background: rgba(158, 158, 158, 0.9);
+  color: white;
+}
+
+.visita-body {
+  padding: 25px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: rgba(139, 195, 74, 0.05);
+  border-radius: 10px;
+  border-left: 4px solid #4caf50;
+  transition: all 0.3s ease;
+}
+
+.info-item:hover {
+  background: rgba(139, 195, 74, 0.1);
+  transform: translateX(5px);
+}
+
+.info-item.full-width {
+  border-left-color: #ff9800;
+}
+
+.info-icon {
+  font-size: 1.3rem;
+  color: #4caf50;
+  margin-right: 15px;
+  padding: 8px;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 8px;
+  min-width: 45px;
+  text-align: center;
+}
+
+.info-item.full-width .info-icon {
+  color: #ff9800;
+  background: rgba(255, 152, 0, 0.1);
+}
+
+.info-content label {
+  font-weight: 600;
+  color: #2e7d32;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.info-value {
+  font-weight: 500;
+  color: #37474f;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.visita-footer {
+  background: rgba(139, 195, 74, 0.08);
+  border-top: 1px solid rgba(139, 195, 74, 0.2);
+  padding: 15px 25px;
+  font-size: 0.85rem;
+}
+
+.visita-id {
+  background: rgba(76, 175, 80, 0.1);
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+/* ESTILOS MEJORADOS PARA EL BOTÓN */
+.btn-palma {
+  background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 25px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.btn-palma:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+  background: linear-gradient(135deg, #43a047 0%, #1b5e20 100%);
+  color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .visita-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+    
+  }
+  
+  .visita-status {
+    align-self: center;
+  }
+  
+  .info-item {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .info-icon {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+  
+  .visita-footer {
+    text-align: center;
+  }
+  
+  .visita-footer .d-flex {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/* ANIMACIONES */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.visita-info-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* MEJORAS PARA EL TÍTULO PRINCIPAL */
+.offline-title {
+  background: linear-gradient(135deg, #2e7d32, #4caf50);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.offline-title::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 4px;
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  border-radius: 2px;}
+
+  .kpi-card{
+   background:white;
+    border:none;
+    border-radius:16px;
+    padding:24px;
+    box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+.kpi-card:hover{
+    transform:translateY(-3px);
+    transition:.3s;
+}
+
+.kpi-card small{
+  color:#6c757d;
+  font-weight:600;
+}
+
+.kpi-card h3{
+  margin:10px 0;
+  font-size:28px;
+  font-weight:700;
+  color:#2e7d32;
+}
+
+.kpi-card span{
+  color:#999;
+}
+
+.offline-title{
+    text-align:center;
+    color:#145214;
+    font-size:38px;
+    font-weight:800;
+    letter-spacing:1px;
+
+    margin-bottom:30px;
+    padding-bottom:15px;
+
+    position:relative;
+}
+
+.offline-title::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:0;
+
+    width:120px;
+    height:4px;
+
+    background:linear-gradient(
+        90deg,
+        #145214,
+        #2ca52c
+    );
+
+    border-radius:20px;
+}
+
+.offline-title::before{
+    content:'📍';
+    margin-right:12px;
+}
+
+/* ===== REDISEÑO EMPRESARIAL RESPONSIVE ===== */
+.offline-container{
+    width:100%;
+    max-width:500px;
+    margin:20px auto;
+    padding:30px;
+    background:linear-gradient(180deg,#edf8ee 0%,#f8fcf8 100%);
+    border-radius:24px;
+    box-shadow:0 10px 35px rgba(0,0,0,.08);
+    margin-left: -250px;
+}
+
+@media (max-width:768px){
+ .offline-container{
+    width:110%;
+    margin:0;
+    padding:15px;
+    border-radius:0;
+    margin-left: -270px;
+    
+ }
+}
+
+.info-box-general{
+    background:#fff;
+    border-radius:16px;
+    padding:18px;
+    border:1px solid #dbe7db;
+    height:100%;
+    box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+
+.card{
+    border:none !important;
+    border-radius:18px !important;
+    overflow:hidden;
+}
+
+.form-control,.form-select{
+    min-height:48px;
+    border-radius:12px;
+}
+
+.btn{
+    border-radius:12px;
+}
+
 </style>

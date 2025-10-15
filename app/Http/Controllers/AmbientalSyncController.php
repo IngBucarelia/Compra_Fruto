@@ -12,14 +12,16 @@ use App\Models\SueloConservacion;
 use App\Models\GobernanzaHidrica;
 use App\Models\EmisionesGei;
 use App\Models\ResiduosManejo;
-use App\Models\SustanciasManejo;
-use App\Models\HmpManejo;
 use App\Models\AvcControl;
 use App\Models\EcosistemaProteccion;
 use App\Models\PnoReemplazoNodeforestacion;
 use App\Models\CierreVisitaAmbiental;
 use App\Models\EnergiaManejo;
+use App\Models\ManejoSustancia;
 use App\Models\ManejoVertimientos;
+use App\Models\PlantacionAVC;
+use App\Models\PlantacionEcosistema;
+use App\Models\PlantacionHmp;
 
 class AmbientalSyncController extends Controller
 {
@@ -107,7 +109,7 @@ class AmbientalSyncController extends Controller
 
     public function sustancias(Request $request)
     {
-        return $this->syncGeneric($request, SustanciasManejo::class);
+        return $this->syncGeneric($request, ManejoSustancia::class);
     }
 
     public function vertimientos(Request $request)
@@ -117,17 +119,17 @@ class AmbientalSyncController extends Controller
 
     public function hmp(Request $request)
     {
-        return $this->syncGeneric($request, HmpManejo::class);
+        return $this->syncGeneric($request, PlantacionHmp::class);
     }
 
     public function avc(Request $request)
     {
-        return $this->syncGeneric($request, AvcControl::class);
+        return $this->syncGeneric($request, PlantacionAVC::class);
     }
 
     public function ecosistema(Request $request)
     {
-        return $this->syncGeneric($request, EcosistemaProteccion::class);
+        return $this->syncGeneric($request, PlantacionEcosistema::class);
     }
 
     public function noDeforestacion(Request $request)

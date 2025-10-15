@@ -67,7 +67,7 @@
     }
     }
 </style>
-<div class="container" >
+<div class="container" style="width:90%">
     <h3 class="title">Editar Área </h3><h3> <br> <br> Proveedor:<span style="color: wheat"> {{ $visita->proveedor->proveedor_nombre }} </span><br> Plantación:
         <span style="color: wheat">{{ $visita->plantacion->nombre ?? 'Sin nombre de plantación' }}</span></h3><br>
 
@@ -99,7 +99,7 @@
 
         <div class="mb-3">
             <label>Año de siembra:</label>
-            <input type="date" name="anio_siembra" class="form-control"
+            <input type="text" name="anio_siembra" class="form-control"
                 value="{{ $area->anio_siembra }}">
         </div>
 
