@@ -12,6 +12,7 @@
 /.vscode
 /.zed
 /auth.json
+/deploy.ps1
 /node_modules
 /public/build
 /public/hot
